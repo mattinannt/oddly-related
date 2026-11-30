@@ -1,5 +1,6 @@
 import type { Owner, Player } from "../../game/types";
 import { OWNER_LABEL, TEAM_STYLE, fragmentSrc } from "../lib/teams";
+import { InkReveal } from "./InkReveal";
 import { TeamMark } from "./TeamMark";
 
 const KEY_WASH: Record<Owner, string> = {
@@ -23,10 +24,12 @@ export interface FragmentTileProps {
   lockingIn: number | null;
   agreementMs: number;
   onPropose: () => void;
+  /** While the page is being painted in: when this fragment's first drop falls, or null before the drops start. */
+  ink?: { delay: number | null };
 }
 
 export function FragmentTile(props: FragmentTileProps) {
-  const { id, number, revealed, keyOwner, proposers, mine, canPropose, lockingIn, agreementMs, onPropose } = props;
+  const { id, number, revealed, keyOwner, proposers, mine, canPropose, lockingIn, agreementMs, onPropose, ink } = props;
   const interactive = canPropose && !revealed;
   const shownOwner = revealed ?? keyOwner;
 
@@ -62,8 +65,9 @@ export function FragmentTile(props: FragmentTileProps) {
         src={fragmentSrc(id)}
         alt=""
         draggable={false}
-        className={`size-full object-contain transition duration-500 select-none ${revealed ? "opacity-25 saturate-50" : ""}`}
+        className={`size-full object-contain select-none ${ink ? "opacity-0" : revealed ? "opacity-25 saturate-50 transition duration-500" : ""}`}
       />
+      {ink && ink.delay !== null && <InkReveal id={id} delay={ink.delay} />}
 
       <span className="absolute top-[6%] left-[8%] text-xs font-semibold text-muted/80 tabular-nums" aria-hidden="true">
         {number}

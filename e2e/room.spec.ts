@@ -73,8 +73,6 @@ test("four people create a room, start a game and lock in a fragment", async ({ 
 
 test("a room code that does not exist says so", async ({ page }) => {
   await page.goto("/r/ZZZZ");
-  await page.getByTestId("name").fill("Ada");
-  await page.getByTestId("join-room").click();
   await expect(page.getByText("We could not open that room")).toBeVisible();
 });
 

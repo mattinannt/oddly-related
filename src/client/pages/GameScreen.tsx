@@ -3,11 +3,14 @@ import { STOP, type Player, type RoomView } from "../../game/types";
 import { FragmentTile } from "../components/FragmentTile";
 import { TeamPanel } from "../components/TeamPanel";
 import { TurnBanner } from "../components/TurnBanner";
+import { inkDelay, useInkIntro } from "../lib/ink";
 import type { RoomConnection } from "../lib/useRoom";
 import { useRemaining } from "../lib/useRemaining";
 
-export function GameScreen({ room, view }: { room: RoomConnection; view: RoomView }) {
+export function GameScreen(props: { room: RoomConnection; view: RoomView; dealtHere: boolean }) {
+  const { room, view } = props;
   const game = view.game!;
+  const ink = useInkIntro(view.code, game, props.dealtHere);
   const me = view.players.find((p) => p.id === view.youId)!;
   const turn = currentTurn(game);
   const iAmDreamer = game.dreamers[me.team] === me.id;
@@ -53,6 +56,7 @@ export function GameScreen({ room, view }: { room: RoomConnection; view: RoomVie
             role="group"
             aria-label="The page of dream fragments"
             data-testid="page"
+            data-ink={ink}
             className={`grid gap-2 sm:gap-3 ${columns === 5 ? "grid-cols-4 sm:grid-cols-5" : "grid-cols-3 sm:grid-cols-4"}`}
           >
             {game.page.map((id, index) => (
@@ -67,6 +71,7 @@ export function GameScreen({ room, view }: { room: RoomConnection; view: RoomVie
                 canPropose={canPropose}
                 lockingIn={agreedFragment?.target === id ? seconds : null}
                 agreementMs={view.agreementMs}
+                ink={ink === "settled" ? undefined : { delay: ink === "playing" ? inkDelay(index) : null }}
                 onPropose={() => room.send({ type: "propose", target: myProposal === id ? null : id })}
               />
             ))}

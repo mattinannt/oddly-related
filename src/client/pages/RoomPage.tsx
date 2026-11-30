@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { MAX_NAME_LENGTH } from "../../game/types";
 import { Button, Card, Notice, Wordmark } from "../components/ui";
 import { joinRoom } from "../lib/api";
@@ -13,7 +13,8 @@ type Phase = "name" | "joining" | "in" | "failed";
 export function RoomPage({ code }: { code: string }) {
   const token = useMemo(getToken, []);
   const [name, setName] = useState(() => getName() || takeGuestName() || "");
-  const [phase, setPhase] = useState<Phase>(name ? "joining" : "name");
+  // Always ask the room first: a browser that already holds a seat gets it back without a name.
+  const [phase, setPhase] = useState<Phase>("joining");
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
@@ -22,7 +23,7 @@ export function RoomPage({ code }: { code: string }) {
     void joinRoom(code, token, name).then((result) => {
       if (cancelled) return;
       if (result.ok) return setPhase("in");
-      setProblem(result.message);
+      setProblem(result.reason === "invalid" && !name.trim() ? null : result.message);
       setPhase(result.reason === "invalid" ? "name" : "failed");
     });
     return () => {
@@ -33,6 +34,15 @@ export function RoomPage({ code }: { code: string }) {
 
   const room = useRoom(code, token, phase === "in");
   const { view } = room;
+
+  // Whether this browser watched the current page being dealt: it saw the lobby
+  // or the previous game first, or it just opened its own demo.
+  const lastGame = useRef<number | null | undefined>(undefined);
+  const gameNumber = view?.game?.number ?? null;
+  const dealtHere = view ? (lastGame.current === undefined ? view.demo : lastGame.current !== gameNumber) : false;
+  useEffect(() => {
+    if (view) lastGame.current = gameNumber;
+  }, [view, gameNumber]);
 
   const leave = () => {
     room.send({ type: "leave" });
@@ -85,7 +95,7 @@ export function RoomPage({ code }: { code: string }) {
   } else if (!view) {
     body = <p className="py-24 text-center font-serif text-2xl text-muted italic">Opening the room…</p>;
   } else {
-    body = view.game ? <GameScreen room={room} view={view} /> : <Lobby room={room} view={view} />;
+    body = view.game ? <GameScreen key={view.game.number} room={room} view={view} dealtHere={dealtHere} /> : <Lobby room={room} view={view} />;
   }
 
   return (

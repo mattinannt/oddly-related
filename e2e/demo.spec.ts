@@ -47,7 +47,5 @@ test("nobody else can walk into a demo game", async ({ page, browser }) => {
 
   const stranger = await (await browser.newContext()).newPage();
   await stranger.goto(page.url());
-  await stranger.getByTestId("name").fill("Stranger");
-  await stranger.getByTestId("join-room").click();
   await expect(stranger.getByText("This is someone's demo game")).toBeVisible();
 });
