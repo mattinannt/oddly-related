@@ -70,7 +70,7 @@ npx wrangler login
 npm run deploy
 ```
 
-The first deploy creates the Worker and its Durable Object. Wrangler prints the address when it finishes.
+The first deploy creates the Worker and its Durable Object, and serves the game at the address set under `routes` in `wrangler.jsonc`. That domain has to be a zone in the same Cloudflare account; Cloudflare then creates the DNS record and certificate itself. Change or remove the `routes` line to deploy somewhere else.
 
 ## How it is built
 
