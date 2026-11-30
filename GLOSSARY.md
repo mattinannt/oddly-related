@@ -8,15 +8,19 @@ Half Awake is an online team game in which two teams reconstruct a dream from a 
 
 **Room**:
 A private space, reached by an invite link, where a group gathers and plays one or more games.
-_Avoid_: Lobby, session, table
+_Avoid_: Session, table
+
+**Lobby**:
+The room between games, where players gather and teams form.
+_Avoid_: Waiting room
 
 **Host**:
 The player who created the room and decides when a game starts.
 _Avoid_: Admin, owner
 
 **Team**:
-One of the two sides in a game.
-_Avoid_: Side, group
+One of the two sides in a game. The teams are always Sun and Moon.
+_Avoid_: Side, group, red, blue
 
 **Dreamer**:
 The one player on each team who sees the key and gives clues.
@@ -25,6 +29,14 @@ _Avoid_: Spymaster, clue giver
 **Friend**:
 A team member who guesses from the Dreamer's clues.
 _Avoid_: Operative, agent, guesser
+
+**Bot**:
+A computer-controlled player. Bots exist only in a demo game.
+_Avoid_: AI, computer player
+
+**Demo game**:
+A game one person plays alongside bots to try Half Awake without a group.
+_Avoid_: Practice mode, tutorial
 
 ### The page
 
@@ -70,9 +82,17 @@ The number of fragments a clue is meant to connect.
 A Friend's visible, non-binding marker on a fragment under discussion.
 _Avoid_: Vote, suggestion, selection
 
+**Agreement**:
+The moment every connected Friend on the guessing team holds the same proposal.
+_Avoid_: Consensus, majority, vote
+
 **Lock-in**:
-The act that commits a team's guess and reveals who owns the fragment.
+The act that commits a team's guess and reveals who owns the fragment. It follows from agreement.
 _Avoid_: Reveal, confirm, guess
+
+**Stop**:
+The Friends' choice to end their turn while guesses remain, reached by agreement like any lock-in.
+_Avoid_: Pass, skip, end guessing
 
 **Recover**:
 To lock in a fragment that belongs to a team, which places it in that team's journal.
