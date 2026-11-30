@@ -4,7 +4,9 @@
   "main": "src/worker/index.ts",
   "compatibility_date": "2026-10-01",
   // The address the game is served from. The domain must be a zone in the same Cloudflare account.
-  "routes": [{ "pattern": "half-awake.matti.sh", "custom_domain": true }],
+  "routes": [
+    { "pattern": "half-awake.matti.sh", "custom_domain": true, "zone_id": "bb66fd97048ef4c3cd7c3e93acebec87" }
+  ],
   "assets": {
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
