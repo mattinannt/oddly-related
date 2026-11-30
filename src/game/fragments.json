@@ -1,0 +1,86 @@
+[
+  {
+    "id": "whale-cloud",
+    "src": "fragments/whale-cloud.webp",
+    "description": "Cloud bank with a whale’s tail and belly",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "wave-book",
+    "src": "fragments/wave-book.webp",
+    "description": "Open book with pages curling into a wave",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "sailboat-cup",
+    "src": "fragments/sailboat-cup.webp",
+    "description": "Paper boat sailing inside a teacup",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "pear-bulb",
+    "src": "fragments/pear-bulb.webp",
+    "description": "Pear with a filament and a lightbulb base",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "flamingo-umbrella",
+    "src": "fragments/flamingo-umbrella.webp",
+    "description": "Folded umbrella with a flamingo’s neck and beak",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "moon-spoon",
+    "src": "fragments/moon-spoon.webp",
+    "description": "Crescent moon resting in a spoon",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "rainbow-watering-can",
+    "src": "fragments/rainbow-watering-can.webp",
+    "description": "Watering can with a rainbow for its handle",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "paper-fan-moth",
+    "src": "fragments/paper-fan-moth.webp",
+    "description": "Moth with a pair of folding fans for wings",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "candle-lighthouse",
+    "src": "fragments/candle-lighthouse.webp",
+    "description": "Lighthouse with a candle flame as its beacon",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "clock-snail",
+    "src": "fragments/clock-snail.webp",
+    "description": "Snail carrying a clock for a shell",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "sunflower-key",
+    "src": "fragments/sunflower-key.webp",
+    "description": "Key with a sunflower surrounding its keyhole",
+    "width": 512,
+    "height": 512
+  },
+  {
+    "id": "desert-hourglass",
+    "src": "fragments/desert-hourglass.webp",
+    "description": "Hourglass holding a sand dune and a cactus",
+    "width": 512,
+    "height": 512
+  }
+]

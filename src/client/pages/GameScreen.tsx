@@ -1,0 +1,87 @@
+import { currentTurn } from "../../game/engine";
+import { STOP, type Player, type RoomView } from "../../game/types";
+import { FragmentTile } from "../components/FragmentTile";
+import { TeamPanel } from "../components/TeamPanel";
+import { TurnBanner } from "../components/TurnBanner";
+import type { RoomConnection } from "../lib/useRoom";
+import { useRemaining } from "../lib/useRemaining";
+
+export function GameScreen({ room, view }: { room: RoomConnection; view: RoomView }) {
+  const game = view.game!;
+  const me = view.players.find((p) => p.id === view.youId)!;
+  const turn = currentTurn(game);
+  const iAmDreamer = game.dreamers[me.team] === me.id;
+  const canPropose = !game.winner && Boolean(turn.clue) && turn.team === me.team && !iAmDreamer;
+  const myProposal = game.proposals[me.id];
+
+  const proposers = new Map<string, Player[]>();
+  for (const player of view.players) {
+    const target = game.proposals[player.id];
+    if (target) proposers.set(target, [...(proposers.get(target) ?? []), player]);
+  }
+
+  const agreedFragment = game.agreement && game.agreement.target !== STOP ? game.agreement : null;
+  const seconds = Math.ceil(useRemaining(agreedFragment?.deadline ?? null, room.clockOffset) / 1000);
+
+  const columns = game.page.length > 12 ? 5 : 4;
+  const rows = Math.ceil(game.page.length / columns);
+  const panelProps = {
+    game,
+    players: view.players,
+    youId: view.youId,
+    hostId: view.hostId,
+    isHost: view.hostId === me.id,
+    onAssignDreamer: (playerId: string) => room.send({ type: "assignDreamer", playerId }),
+    onRemove: (playerId: string) => room.send({ type: "remove", playerId }),
+  };
+
+  return (
+    <div className="flex flex-col gap-5">
+      <TurnBanner view={view} game={game} me={me} clockOffset={room.clockOffset} send={room.send} />
+
+      <div className="grid gap-5 lg:grid-cols-[17rem_minmax(0,1fr)_17rem] lg:items-start">
+        <div className="order-2 lg:order-1">
+          <TeamPanel team="sun" {...panelProps} />
+        </div>
+
+        <div
+          className="order-1 mx-auto w-full lg:order-2 lg:max-w-(--page-max)"
+          // Keeps the whole page on screen on a laptop: as wide as the height allows.
+          style={{ "--page-max": `max(30rem, calc((100dvh - 15rem) * ${columns} / ${rows}))` } as React.CSSProperties}
+        >
+          <div
+            role="group"
+            aria-label="The page of dream fragments"
+            data-testid="page"
+            className={`grid gap-2 sm:gap-3 ${columns === 5 ? "grid-cols-4 sm:grid-cols-5" : "grid-cols-3 sm:grid-cols-4"}`}
+          >
+            {game.page.map((id, index) => (
+              <FragmentTile
+                key={id}
+                id={id}
+                number={index + 1}
+                revealed={game.revealed[id] ?? null}
+                keyOwner={game.key?.[id] ?? null}
+                proposers={proposers.get(id) ?? []}
+                mine={myProposal === id}
+                canPropose={canPropose}
+                lockingIn={agreedFragment?.target === id ? seconds : null}
+                agreementMs={view.agreementMs}
+                onPropose={() => room.send({ type: "propose", target: myProposal === id ? null : id })}
+              />
+            ))}
+          </div>
+          {game.key && !game.winner && (
+            <p className="mt-3 text-center text-sm text-muted">
+              Only the Dreamers see these marks. A dashed ring is a stray.
+            </p>
+          )}
+        </div>
+
+        <div className="order-3">
+          <TeamPanel team="moon" {...panelProps} />
+        </div>
+      </div>
+    </div>
+  );
+}

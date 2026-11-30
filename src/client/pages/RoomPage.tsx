@@ -1,0 +1,130 @@
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { MAX_NAME_LENGTH } from "../../game/types";
+import { Button, Card, Notice, Wordmark } from "../components/ui";
+import { joinRoom } from "../lib/api";
+import { getName, getToken, saveName, takeGuestName } from "../lib/identity";
+import { navigate } from "../lib/router";
+import { useRoom } from "../lib/useRoom";
+import { GameScreen } from "./GameScreen";
+import { Lobby } from "./Lobby";
+
+type Phase = "name" | "joining" | "in" | "failed";
+
+export function RoomPage({ code }: { code: string }) {
+  const token = useMemo(getToken, []);
+  const [name, setName] = useState(() => getName() || takeGuestName() || "");
+  const [phase, setPhase] = useState<Phase>(name ? "joining" : "name");
+  const [problem, setProblem] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (phase !== "joining") return;
+    let cancelled = false;
+    void joinRoom(code, token, name).then((result) => {
+      if (cancelled) return;
+      if (result.ok) return setPhase("in");
+      setProblem(result.message);
+      setPhase(result.reason === "invalid" ? "name" : "failed");
+    });
+    return () => {
+      cancelled = true;
+    };
+    // The name is read when joining starts; typing must not restart the request.
+  }, [phase, code, token]);
+
+  const room = useRoom(code, token, phase === "in");
+  const { view } = room;
+
+  const leave = () => {
+    room.send({ type: "leave" });
+    navigate("/");
+  };
+
+  const submitName = (event: FormEvent) => {
+    event.preventDefault();
+    if (!name.trim()) return;
+    saveName(name);
+    setProblem(null);
+    setPhase("joining");
+  };
+
+  let body: ReactNode;
+  if (phase === "name") {
+    body = (
+      <Message title={`Join room ${code}`}>
+        <form onSubmit={submitName} className="mt-4 flex flex-col gap-3">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold text-muted">
+            Your name
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={MAX_NAME_LENGTH}
+              autoFocus
+              autoComplete="nickname"
+              placeholder="What your team calls you"
+              data-testid="name"
+              className="h-12 rounded-xl border border-line bg-paper px-3 text-lg font-normal text-ink placeholder:text-muted/50"
+            />
+          </label>
+          {problem && (
+            <p role="alert" className="text-sm text-apricot-deep">
+              {problem}
+            </p>
+          )}
+          <Button type="submit" disabled={!name.trim()} data-testid="join-room">
+            Join the room
+          </Button>
+        </form>
+      </Message>
+    );
+  } else if (phase === "failed") {
+    body = <Message title="We could not open that room" text={problem} home />;
+  } else if (room.ended === "removed") {
+    body = <Message title="You are no longer in this room" text="You left, or the host removed you." home />;
+  } else if (room.ended === "gone") {
+    body = <Message title="This room has closed" text="Rooms close after a day without activity." home />;
+  } else if (!view) {
+    body = <p className="py-24 text-center font-serif text-2xl text-muted italic">Opening the room…</p>;
+  } else {
+    body = view.game ? <GameScreen room={room} view={view} /> : <Lobby room={room} view={view} />;
+  }
+
+  return (
+    <div className="mx-auto max-w-[92rem] px-4 pb-12">
+      <header className="flex h-14 items-center gap-4">
+        <Wordmark />
+        {view && (
+          <>
+            <span className="rounded-full bg-paper-deep px-3 py-1 text-xs font-semibold tracking-[0.14em] text-muted">
+              {view.demo ? "DEMO" : `ROOM ${view.code}`}
+            </span>
+            {room.connection === "reconnecting" && (
+              <span className="text-sm text-apricot-deep" role="status">
+                Reconnecting…
+              </span>
+            )}
+            <Button variant="quiet" onClick={leave} className="ml-auto text-sm">
+              Leave
+            </Button>
+          </>
+        )}
+      </header>
+      <main>{body}</main>
+      {room.notice && <Notice>{room.notice}</Notice>}
+    </div>
+  );
+}
+
+function Message(props: { title: string; text?: string | null; home?: boolean; children?: ReactNode }) {
+  return (
+    <Card className="mx-auto mt-16 max-w-md p-6">
+      <h1 className="font-serif text-3xl text-indigo">{props.title}</h1>
+      {props.text && <p className="mt-2 text-muted">{props.text}</p>}
+      {props.children}
+      {props.home && (
+        <Button className="mt-5" onClick={() => navigate("/")}>
+          Back to the start
+        </Button>
+      )}
+    </Card>
+  );
+}

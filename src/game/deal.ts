@@ -1,0 +1,51 @@
+import type { Owner, TeamId } from "./types";
+
+export function shuffled<T>(items: readonly T[], rng: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}
+
+export function pick<T>(items: readonly T[], rng: () => number): T {
+  if (items.length === 0) throw new Error("Cannot pick from an empty list");
+  return items[Math.floor(rng() * items.length)]!;
+}
+
+/** How many fragments go on the page for a deck of the given size. */
+export function pageSizeFor(deckSize: number): number {
+  return deckSize >= 20 ? 20 : Math.min(deckSize, 12);
+}
+
+/**
+ * How a page is split. The starting team gets one more fragment than the other,
+ * which offsets the advantage of going first. The rest are strays.
+ */
+export function split(pageSize: number): { first: number; second: number; strays: number } {
+  const first = Math.round(pageSize * 0.4);
+  const second = first - 1;
+  return { first, second, strays: pageSize - first - second };
+}
+
+export interface Deal {
+  page: string[];
+  key: Record<string, Owner>;
+  startingTeam: TeamId;
+}
+
+export function deal(deck: readonly string[], rng: () => number): Deal {
+  const size = pageSizeFor(deck.length);
+  if (size < 6) throw new Error("The deck is too small to deal a page");
+  const page = shuffled(deck, rng).slice(0, size);
+  const startingTeam: TeamId = rng() < 0.5 ? "sun" : "moon";
+  const secondTeam: TeamId = startingTeam === "sun" ? "moon" : "sun";
+  const { first, second } = split(size);
+
+  const key: Record<string, Owner> = {};
+  shuffled(page, rng).forEach((id, i) => {
+    key[id] = i < first ? startingTeam : i < first + second ? secondTeam : "stray";
+  });
+  return { page, key, startingTeam };
+}

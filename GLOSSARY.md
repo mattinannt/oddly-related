@@ -24,11 +24,11 @@ _Avoid_: Side, group, red, blue
 
 **Dreamer**:
 The one player on each team who sees the key and gives clues.
-_Avoid_: Spymaster, clue giver
+_Avoid_: Clue giver, leader
 
 **Friend**:
 A team member who guesses from the Dreamer's clues.
-_Avoid_: Operative, agent, guesser
+_Avoid_: Guesser, teammate
 
 **Bot**:
 A computer-controlled player. Bots exist only in a demo game.
@@ -53,14 +53,14 @@ The set of fragments that belongs to one team.
 
 **Stray**:
 A fragment that belongs to neither team.
-_Avoid_: Bystander, neutral
+_Avoid_: Neutral, blank
 
 **Rival fragment**:
 A fragment that belongs to the other team, seen from the guessing team's side.
 
 **Key**:
 The private assignment of every fragment to a team or to neither, visible only to the Dreamers until the game ends.
-_Avoid_: Answer key, key card
+_Avoid_: Answer key, solution
 
 ### Play
 

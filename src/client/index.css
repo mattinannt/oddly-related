@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-sans: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* Warm ivory paper, twilight violet, deep indigo, apricot and smoky teal. */
+  --color-paper: #fbf8f1;
+  --color-paper-deep: #f4eee1;
+  --color-line: #e3dac8;
+  --color-ink: #24223a;
+  --color-muted: #686380;
+  --color-violet: #7b5b9a;
+  --color-violet-deep: #5d4279;
+  --color-indigo: #33365f;
+  --color-apricot: #f29b66;
+  --color-apricot-deep: #a94e17;
+  --color-teal: #3a7c80;
+  --color-mist: #857f72;
+
+  --animate-settle: settle 450ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-drift: drift 7s ease-in-out infinite;
+  --animate-rise: rise 400ms ease-out both;
+
+  @keyframes settle {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-1deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(1deg);
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(6px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes drain {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+  }
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-paper);
+    /* Soft washes of pigment at the edges of the paper. */
+    background-image:
+      radial-gradient(60rem 40rem at 8% -10%, rgb(123 91 154 / 0.09), transparent 60%),
+      radial-gradient(50rem 36rem at 100% 0%, rgb(242 155 102 / 0.12), transparent 60%),
+      radial-gradient(60rem 40rem at 60% 110%, rgb(58 124 128 / 0.08), transparent 60%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-violet);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
