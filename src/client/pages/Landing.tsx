@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { CODE_ALPHABET, CODE_LENGTH, CODE_PATTERN } from "../../game/protocol";
 import { MAX_NAME_LENGTH } from "../../game/types";
 import { HowToPlay } from "../components/HowToPlay";
@@ -7,6 +7,15 @@ import { createRoom } from "../lib/api";
 import { getName, saveName, setGuestName } from "../lib/identity";
 import { navigate } from "../lib/router";
 import { fragmentSrc } from "../lib/teams";
+
+/** Keeps only the letters a room code can contain. */
+const cleanCode = (typed: string): string =>
+  typed
+    .toUpperCase()
+    .split("")
+    .filter((letter) => CODE_ALPHABET.includes(letter))
+    .slice(0, CODE_LENGTH)
+    .join("");
 
 const HERO = ["whale-cloud", "wave-book", "candle-lighthouse"];
 
@@ -34,7 +43,7 @@ export function Landing() {
     }
   };
 
-  const join = (event: FormEvent) => {
+  const join = (event: SubmitEvent) => {
     event.preventDefault();
     if (!codeReady) return;
     if (hasName) saveName(name);
@@ -79,7 +88,7 @@ export function Landing() {
           </label>
 
           <div className="mt-4 flex flex-col gap-2">
-            <Button onClick={() => open("create")} disabled={!hasName || busy !== null} data-testid="create-room">
+            <Button onClick={() => void open("create")} disabled={!hasName || busy !== null} data-testid="create-room">
               {busy === "create" ? "Opening a room…" : "Create a room"}
             </Button>
             {!hasName && <p className="text-sm text-muted">Enter a name to create or join a room.</p>}
@@ -92,12 +101,7 @@ export function Landing() {
                 <input
                   value={code}
                   onChange={(e) =>
-                    setCode(
-                      [...e.target.value.toUpperCase()]
-                        .filter((c) => CODE_ALPHABET.includes(c))
-                        .slice(0, CODE_LENGTH)
-                        .join(""),
-                    )
+                    setCode(cleanCode(e.target.value))
                   }
                   autoComplete="off"
                   autoCapitalize="characters"
@@ -115,12 +119,12 @@ export function Landing() {
 
           <div className="mt-6 border-t border-line pt-5">
             <p className="text-[0.95rem] text-muted">On your own? Play a quick game with five bots to see how it works.</p>
-            <Button variant="secondary" onClick={() => open("demo")} disabled={busy !== null} className="mt-3" data-testid="demo">
+            <Button variant="secondary" onClick={() => void open("demo")} disabled={busy !== null} className="mt-3" data-testid="demo">
               {busy === "demo" ? "Setting the table…" : "Try a demo"}
             </Button>
           </div>
 
-          {error && (
+          {error !== null && (
             <p role="alert" className="mt-4 text-sm text-apricot-deep">
               {error}
             </p>

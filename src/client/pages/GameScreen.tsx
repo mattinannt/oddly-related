@@ -1,5 +1,5 @@
 import { currentTurn } from "../../game/engine";
-import { STOP, type Player, type RoomView } from "../../game/types";
+import { STOP, type GameView, type Player, type RoomView } from "../../game/types";
 import { FragmentTile } from "../components/FragmentTile";
 import { TeamPanel } from "../components/TeamPanel";
 import { TurnBanner } from "../components/TurnBanner";
@@ -7,11 +7,17 @@ import { inkDelay, useInkIntro } from "../lib/ink";
 import type { RoomConnection } from "../lib/useRoom";
 import { useRemaining } from "../lib/useRemaining";
 
-export function GameScreen(props: { room: RoomConnection; view: RoomView; dealtHere: boolean }) {
-  const { room, view } = props;
-  const game = view.game!;
+export interface GameScreenProps {
+  room: RoomConnection;
+  view: RoomView;
+  game: GameView;
+  me: Player;
+  dealtHere: boolean;
+}
+
+export function GameScreen(props: GameScreenProps) {
+  const { room, view, game, me } = props;
   const ink = useInkIntro(view.code, game, props.dealtHere);
-  const me = view.players.find((p) => p.id === view.youId)!;
   const turn = currentTurn(game);
   const iAmDreamer = game.dreamers[me.team] === me.id;
   const canPropose = !game.winner && Boolean(turn.clue) && turn.team === me.team && !iAmDreamer;
@@ -20,14 +26,17 @@ export function GameScreen(props: { room: RoomConnection; view: RoomView; dealtH
   const proposers = new Map<string, Player[]>();
   for (const player of view.players) {
     const target = game.proposals[player.id];
-    if (target) proposers.set(target, [...(proposers.get(target) ?? []), player]);
+    if (target !== undefined) proposers.set(target, [...(proposers.get(target) ?? []), player]);
   }
 
   const agreedFragment = game.agreement && game.agreement.target !== STOP ? game.agreement : null;
-  const seconds = Math.ceil(useRemaining(agreedFragment?.deadline ?? null, room.clockOffset) / 1000);
+  const seconds = Math.ceil(useRemaining(agreedFragment?.deadline ?? null, room.clockOffset, view.agreementMs) / 1000);
 
   const columns = game.page.length > 12 ? 5 : 4;
   const rows = Math.ceil(game.page.length / columns);
+  const pageStyle: React.CSSProperties & Record<"--page-max", string> = {
+    "--page-max": `max(30rem, calc((100dvh - 15rem) * ${columns} / ${rows}))`,
+  };
   const panelProps = {
     game,
     players: view.players,
@@ -50,7 +59,7 @@ export function GameScreen(props: { room: RoomConnection; view: RoomView; dealtH
         <div
           className="order-1 mx-auto w-full lg:order-2 lg:max-w-(--page-max)"
           // Keeps the whole page on screen on a laptop: as wide as the height allows.
-          style={{ "--page-max": `max(30rem, calc((100dvh - 15rem) * ${columns} / ${rows}))` } as React.CSSProperties}
+          style={pageStyle}
         >
           <div
             role="group"

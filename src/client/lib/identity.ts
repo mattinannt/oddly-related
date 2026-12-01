@@ -24,7 +24,7 @@ function write(key: string, value: string): void {
 /** A secret that lets this browser take its seat again after a reload. */
 export function getToken(): string {
   let token = read(TOKEN_KEY) ?? memory.get(TOKEN_KEY);
-  if (!token) {
+  if (token === undefined || token === "") {
     token = crypto.randomUUID();
     write(TOKEN_KEY, token);
   }

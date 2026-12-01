@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { currentTurn, friendsOf, guessesLeft, recoveredCount } from "../../game/engine";
 import { MAX_CLUE_LENGTH, STOP, otherTeam, type Action, type GameView, type Player, type RoomView } from "../../game/types";
 import { useRemaining } from "../lib/useRemaining";
@@ -34,7 +34,8 @@ function lastEvent(game: GameView): string | null {
       return `${before} used all their guesses.`;
     case "stop":
       return `${before} stopped there.`;
-    default:
+    case "win":
+    case null:
       return null;
   }
 }
@@ -50,7 +51,7 @@ export function TurnBanner({ view, game, me, clockOffset, send }: BannerProps) {
   const host = view.players.find((p) => p.id === view.hostId);
 
   const stopping = game.agreement?.target === STOP ? game.agreement.deadline : null;
-  const stopSeconds = Math.ceil(useRemaining(stopping, clockOffset) / 1000);
+  const stopSeconds = Math.ceil(useRemaining(stopping, clockOffset, view.agreementMs) / 1000);
 
   if (game.winner) {
     const winner = TEAM_STYLE[game.winner];
@@ -123,7 +124,7 @@ export function TurnBanner({ view, game, me, clockOffset, send }: BannerProps) {
           <p className="text-[0.95rem] text-ink" data-testid="status">
             {status}
           </p>
-          {event && <p className="text-sm text-muted">{event}</p>}
+          {event !== null && <p className="text-sm text-muted">{event}</p>}
         </div>
 
         {canGuess && (
@@ -149,7 +150,7 @@ export function TurnBanner({ view, game, me, clockOffset, send }: BannerProps) {
       )}
       {turn.clue && !myTeamsTurn && iAmDreamer && (
         <p className="mt-2 text-sm text-muted">
-          You are {TEAM_STYLE[me.team].name}'s Dreamer. {TEAM_STYLE[otherTeam(me.team)].name} guesses now; your clue comes next.
+          You are {TEAM_STYLE[me.team].name}’s Dreamer. {TEAM_STYLE[otherTeam(me.team)].name} guesses now; your clue comes next.
         </p>
       )}
     </Shell>
@@ -169,7 +170,7 @@ function ClueForm({ max, onGive }: { max: number; onGive: (word: string, count: 
   const [count, setCount] = useState(1);
   const trimmed = word.trim();
   const valid = /^\p{L}+(?:-\p{L}+)*$/u.test(trimmed);
-  const submit = (event: FormEvent) => {
+  const submit = (event: SubmitEvent) => {
     event.preventDefault();
     if (valid) onGive(trimmed, Math.min(count, max));
   };

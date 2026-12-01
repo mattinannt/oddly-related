@@ -64,7 +64,7 @@ export class Table {
 
   dreamer(team: TeamId): string {
     const id = this.game.dreamers[team];
-    if (!id) throw new Error(`Team ${team} has no Dreamer`);
+    if (id === null) throw new Error(`Team ${team} has no Dreamer`);
     return id;
   }
 
@@ -93,7 +93,7 @@ export class Table {
     const resolved: Owner = owner === "own" ? team : owner === "rival" ? otherTeam(team) : owner;
     if (!this.turn.clue) this.clue("sea", count);
     const target = this.hidden(resolved)[0];
-    if (!target) throw new Error(`No hidden fragment left for ${resolved}`);
+    if (target === undefined) throw new Error(`No hidden fragment left for ${resolved}`);
     return this.lockIn(target);
   }
 }

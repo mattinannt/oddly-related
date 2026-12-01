@@ -1,4 +1,4 @@
-import type { CreateRoomRequest, CreateRoomResponse, JoinResult } from "../../game/protocol";
+import { isJoinResult, isRecord, type CreateRoomRequest, type JoinResult } from "../../game/protocol";
 
 export async function createRoom(options: CreateRoomRequest = {}): Promise<string> {
   const response = await fetch("/api/rooms", {
@@ -7,7 +7,9 @@ export async function createRoom(options: CreateRoomRequest = {}): Promise<strin
     body: JSON.stringify(options),
   });
   if (!response.ok) throw new Error("Could not create a room. Please try again.");
-  return ((await response.json()) as CreateRoomResponse).code;
+  const body: unknown = await response.json();
+  if (!isRecord(body) || typeof body.code !== "string") throw new Error("Could not create a room. Please try again.");
+  return body.code;
 }
 
 export async function joinRoom(code: string, token: string, name: string): Promise<JoinResult> {
@@ -17,9 +19,10 @@ export async function joinRoom(code: string, token: string, name: string): Promi
     body: JSON.stringify({ token, name }),
   });
   try {
-    const result = (await response.json()) as Partial<JoinResult> & { message?: string };
-    if (typeof result.ok === "boolean") return result as JoinResult;
-    return { ok: false, reason: "invalid", message: result.message ?? "Could not join the room." };
+    const result: unknown = await response.json();
+    if (isJoinResult(result)) return result;
+    const message = isRecord(result) && typeof result.message === "string" ? result.message : "Could not join the room.";
+    return { ok: false, reason: "invalid", message };
   } catch {
     return { ok: false, reason: "invalid", message: "Could not reach the room. Please try again." };
   }

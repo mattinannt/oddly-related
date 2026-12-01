@@ -95,7 +95,7 @@ export function nextDeadline(room: Room): number | null {
 // ---------------------------------------------------------------------------
 
 function cleanName(raw: string, taken: readonly string[]): string {
-  const name = raw.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH).trim();
+  const name = raw.replaceAll(/\s+/gu, " ").trim().slice(0, MAX_NAME_LENGTH).trim();
   if (!name) throw new RuleError("Please enter a name.");
   const used = new Set(taken.map((n) => n.toLowerCase()));
   if (!used.has(name.toLowerCase())) return name;
@@ -149,7 +149,7 @@ export function setConnected(room: Room, playerId: string, connected: boolean, c
 function nextHost(room: Room, excludeId: string | null): string | null {
   const candidates = room.players
     .filter((p) => !p.bot && p.connected && p.id !== excludeId)
-    .sort((a, b) => a.joinedAt - b.joinedAt);
+    .toSorted((a, b) => a.joinedAt - b.joinedAt);
   return candidates[0]?.id ?? null;
 }
 
@@ -314,7 +314,7 @@ function chooseDreamer(room: Room, team: TeamId, rng: () => number): string | nu
 
 function startGame(draft: Room, ctx: Context): void {
   const blocker = startBlocker(draft);
-  if (blocker) throw new RuleError(blocker);
+  if (blocker !== null) throw new RuleError(blocker);
   const number = draft.gamesPlayed + 1;
   const dreamers = {
     sun: chooseDreamer(draft, "sun", ctx.rng),
@@ -409,7 +409,7 @@ export function tick(room: Room, ctx: Pick<Context, "now">): Room {
   if (draft.game?.agreement && ctx.now >= draft.game.agreement.deadline) lockIn(draft.game);
   if (draft.hostAwaySince !== null && ctx.now >= draft.hostAwaySince + HOST_GRACE_MS) {
     const heir = nextHost(draft, draft.hostId);
-    if (heir) {
+    if (heir !== null) {
       draft.hostId = heir;
       draft.hostAwaySince = null;
     }

@@ -3,7 +3,7 @@ import {
   CODE_LENGTH,
   CODE_PATTERN,
   TOKEN_PATTERN,
-  type CreateRoomRequest,
+  isRecord,
   type CreateRoomResponse,
   type JoinResult,
 } from "../game/protocol";
@@ -15,10 +15,10 @@ function randomCode(): string {
   return Array.from(bytes, (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
 }
 
-async function readJson<T>(request: Request): Promise<Partial<T>> {
+async function readJson(request: Request): Promise<Record<string, unknown>> {
   try {
     const body: unknown = await request.json();
-    return body && typeof body === "object" ? (body as Partial<T>) : {};
+    return isRecord(body) ? body : {};
   } catch {
     return {};
   }
@@ -27,11 +27,13 @@ async function readJson<T>(request: Request): Promise<Partial<T>> {
 const problem = (status: number, message: string) => Response.json({ message }, { status });
 
 async function createRoom(request: Request, env: Env): Promise<Response> {
-  const body = await readJson<CreateRoomRequest>(request);
+  const body = await readJson(request);
   const demo = body.demo === true;
   const pace = demo && typeof body.pace === "number" ? Math.min(1, Math.max(0.05, body.pace)) : 1;
   for (let attempt = 0; attempt < 8; attempt++) {
     const code = randomCode();
+    // One try at a time: the next code is only needed if this one is taken.
+    // oxlint-disable-next-line no-await-in-loop
     if (await env.ROOMS.getByName(code).create({ code, demo, pace })) {
       return Response.json({ code } satisfies CreateRoomResponse, { status: 201 });
     }
@@ -40,7 +42,7 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
 }
 
 async function joinRoom(request: Request, env: Env, code: string): Promise<Response> {
-  const body = await readJson<{ token: string; name: string }>(request);
+  const body = await readJson(request);
   if (typeof body.token !== "string" || !TOKEN_PATTERN.test(body.token) || typeof body.name !== "string") {
     return problem(400, "A name and a valid token are required.");
   }
@@ -50,7 +52,7 @@ async function joinRoom(request: Request, env: Env, code: string): Promise<Respo
 }
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  fetch(request, env): Response | Promise<Response> {
     const { pathname } = new URL(request.url);
     const parts = pathname.split("/").filter(Boolean);
     if (parts[0] !== "api" || parts[1] !== "rooms") return problem(404, "Not found.");

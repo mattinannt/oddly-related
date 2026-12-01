@@ -40,16 +40,17 @@ const hidden = (game: Game): string[] => game.page.filter((id) => !(id in game.r
 function chooseClue(game: Game, team: TeamId, rng: () => number): { word: string; count: number } {
   const mine = hidden(game).filter((id) => game.key[id] === team);
   const others = hidden(game).filter((id) => game.key[id] !== team);
-  const used = new Set(game.turns.filter((t) => t.team === team && t.clue).map((t) => t.clue!.word));
+  const used = new Set(game.turns.flatMap((t) => (t.team === team && t.clue ? [t.clue.word] : [])));
 
   let best: { word: string; count: number; score: number }[] = [];
-  for (const word of new Set(mine.flatMap(tagsOf))) {
+  for (const word of new Set(mine.flatMap((id) => tagsOf(id)))) {
     const count = mine.filter((id) => tagsOf(id).includes(word)).length;
     const misleading = others.filter((id) => tagsOf(id).includes(word)).length;
     // A clue that also fits someone else's fragment costs more than it gains.
     const score = count * 2 - misleading * 3 - (used.has(word) ? 4 : 0);
-    if (best.length === 0 || score > best[0]!.score) best = [{ word, count, score }];
-    else if (score === best[0]!.score) best.push({ word, count, score });
+    const top = best[0]?.score;
+    if (top === undefined || score > top) best = [{ word, count, score }];
+    else if (score === top) best.push({ word, count, score });
   }
   if (best.length === 0) {
     // A fragment the word bank does not know. Any clue keeps the game moving.
@@ -61,7 +62,8 @@ function chooseClue(game: Game, team: TeamId, rng: () => number): { word: string
 
 function chooseGuess(game: Game, rng: () => number): string {
   const turn = currentTurn(game);
-  const clue = turn.clue!;
+  const clue = turn.clue;
+  if (!clue) throw new Error("Bots only guess once there is a clue");
   // Bots do not use the bonus guess.
   if (turn.guesses.length >= clue.count) return STOP;
   const fitting = hidden(game).filter((id) => tagsOf(id).includes(clue.word.toLowerCase()));
@@ -83,7 +85,7 @@ export function nextBotStep(room: Room, rng: () => number): BotStep | null {
 
   if (!turn.clue) {
     const dreamer = room.players.find((p) => p.id === game.dreamers[turn.team]);
-    if (!dreamer?.bot) return null;
+    if (dreamer?.bot !== true) return null;
     return { playerId: dreamer.id, action: { type: "clue", ...chooseClue(game, turn.team, rng) }, delay: 2600 };
   }
 
@@ -98,14 +100,13 @@ export function nextBotStep(room: Room, rng: () => number): BotStep | null {
     return follower ? { playerId: follower.id, action: { type: "propose", target: lead }, delay: 700 } : null;
   }
 
-  const first = bots.find((p) => game.proposals[p.id] !== undefined);
-  if (!first) {
+  const target = bots.map((p) => game.proposals[p.id]).find((proposal) => proposal !== undefined);
+  if (target === undefined) {
     const opener = bots[0];
     return opener
       ? { playerId: opener.id, action: { type: "propose", target: chooseGuess(game, rng) }, delay: 1800 }
       : null;
   }
-  const target = game.proposals[first.id]!;
   const follower = bots.find((p) => game.proposals[p.id] !== target);
   return follower ? { playerId: follower.id, action: { type: "propose", target }, delay: 1100 } : null;
 }

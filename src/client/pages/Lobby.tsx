@@ -7,8 +7,7 @@ import { Button, Card } from "../components/ui";
 import { TEAM_STYLE } from "../lib/teams";
 import type { RoomConnection } from "../lib/useRoom";
 
-export function Lobby({ room, view }: { room: RoomConnection; view: RoomView }) {
-  const me = view.players.find((p) => p.id === view.youId)!;
+export function Lobby({ room, view, me }: { room: RoomConnection; view: RoomView; me: Player }) {
   const isHost = view.hostId === me.id;
   const host = view.players.find((p) => p.id === view.hostId);
   const blocker = startBlocker(view);
@@ -39,7 +38,7 @@ export function Lobby({ room, view }: { room: RoomConnection; view: RoomView }) 
               <code className="min-w-0 flex-1 truncate rounded-xl bg-paper-deep px-3 py-2 text-sm text-ink" data-testid="invite-link">
                 {link}
               </code>
-              <Button variant="secondary" onClick={copy}>
+              <Button variant="secondary" onClick={() => void copy()}>
                 {copied ? "Copied" : "Copy link"}
               </Button>
             </div>
@@ -68,7 +67,7 @@ export function Lobby({ room, view }: { room: RoomConnection; view: RoomView }) 
           </>
         ) : (
           <p className="text-[0.95rem] text-muted">
-            {blocker ? `${blocker} ` : ""}
+            {blocker === null ? "" : `${blocker} `}
             {host ? `${host.name} starts the game when everyone is here.` : "Waiting for the host."}
           </p>
         )}
@@ -138,7 +137,7 @@ function TeamCard(props: { team: TeamId; view: RoomView; me: Player; isHost: boo
       </ul>
 
       <p className="mt-4 text-sm text-muted">
-        {volunteer ? "" : "The Dreamer is picked at random when the game starts."}
+        {volunteer === null ? "The Dreamer is picked at random when the game starts." : ""}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {mine ? (

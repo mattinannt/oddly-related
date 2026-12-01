@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import { MAX_NAME_LENGTH } from "../../game/types";
 import { Button, Card, Notice, Wordmark } from "../components/ui";
 import { joinRoom } from "../lib/api";
@@ -11,53 +11,60 @@ import { Lobby } from "./Lobby";
 type Phase = "name" | "joining" | "in" | "failed";
 
 export function RoomPage({ code }: { code: string }) {
-  const token = useMemo(getToken, []);
-  const [name, setName] = useState(() => getName() || takeGuestName() || "");
+  const [token] = useState(getToken);
+  const [name, setName] = useState(() => {
+    const saved = getName();
+    return saved === "" ? (takeGuestName() ?? "") : saved;
+  });
+  // The name the current join request was started with. Typing must not restart the request.
+  const [joiningAs, setJoiningAs] = useState(name);
   // Always ask the room first: a browser that already holds a seat gets it back without a name.
   const [phase, setPhase] = useState<Phase>("joining");
   const [problem, setProblem] = useState<string | null>(null);
 
-  // Joining uses the name as it was when the request started; typing must not restart it.
-  const nameAtJoin = useRef(name);
-  nameAtJoin.current = name;
-
   useEffect(() => {
     if (phase !== "joining") return;
     let cancelled = false;
-    const joiningAs = nameAtJoin.current;
-    void joinRoom(code, token, joiningAs).then((result) => {
+    const join = async () => {
+      const result = await joinRoom(code, token, joiningAs);
       if (cancelled) return;
-      if (result.ok) return setPhase("in");
-      setProblem(result.reason === "invalid" && !joiningAs.trim() ? null : result.message);
+      if (result.ok) {
+        setPhase("in");
+        return;
+      }
+      setProblem(result.reason === "invalid" && joiningAs.trim() === "" ? null : result.message);
       setPhase(result.reason === "invalid" ? "name" : "failed");
-    });
+    };
+    void join();
     return () => {
       cancelled = true;
     };
-  }, [phase, code, token]);
+  }, [phase, code, token, joiningAs]);
 
   const room = useRoom(code, token, phase === "in");
   const { view } = room;
 
   // Whether this browser watched the current page being dealt: it saw the lobby
   // or the previous game first, or it just opened its own demo.
-  const lastGame = useRef<number | null | undefined>(undefined);
+  const [deal, setDeal] = useState<{ game: number | null; dealtHere: boolean } | null>(null);
   const gameNumber = view?.game?.number ?? null;
-  const dealtHere = view ? (lastGame.current === undefined ? view.demo : lastGame.current !== gameNumber) : false;
-  useEffect(() => {
-    if (view) lastGame.current = gameNumber;
-  }, [view, gameNumber]);
+  if (view && deal?.game !== gameNumber) {
+    setDeal({ game: gameNumber, dealtHere: deal === null ? view.demo : true });
+  }
+  const dealtHere = deal?.dealtHere ?? false;
+  const me = view?.players.find((p) => p.id === view.youId);
 
   const leave = () => {
     room.send({ type: "leave" });
     navigate("/");
   };
 
-  const submitName = (event: FormEvent) => {
+  const submitName = (event: SubmitEvent) => {
     event.preventDefault();
-    if (!name.trim()) return;
+    if (name.trim() === "") return;
     saveName(name);
     setProblem(null);
+    setJoiningAs(name);
     setPhase("joining");
   };
 
@@ -79,12 +86,12 @@ export function RoomPage({ code }: { code: string }) {
               className="h-12 rounded-xl border border-line bg-paper px-3 text-lg font-normal text-ink placeholder:text-muted/50"
             />
           </label>
-          {problem && (
+          {problem !== null && (
             <p role="alert" className="text-sm text-apricot-deep">
               {problem}
             </p>
           )}
-          <Button type="submit" disabled={!name.trim()} data-testid="join-room">
+          <Button type="submit" disabled={name.trim() === ""} data-testid="join-room">
             Join the room
           </Button>
         </form>
@@ -96,10 +103,12 @@ export function RoomPage({ code }: { code: string }) {
     body = <Message title="You are no longer in this room" text="You left, or the host removed you." home />;
   } else if (room.ended === "gone") {
     body = <Message title="This room has closed" text="Rooms close after a day without activity." home />;
-  } else if (!view) {
+  } else if (!view || !me) {
     body = <p className="py-24 text-center font-serif text-2xl text-muted italic">Opening the room…</p>;
+  } else if (view.game) {
+    body = <GameScreen key={view.game.number} room={room} view={view} game={view.game} me={me} dealtHere={dealtHere} />;
   } else {
-    body = view.game ? <GameScreen key={view.game.number} room={room} view={view} dealtHere={dealtHere} /> : <Lobby room={room} view={view} />;
+    body = <Lobby room={room} view={view} me={me} />;
   }
 
   return (
@@ -123,7 +132,7 @@ export function RoomPage({ code }: { code: string }) {
         )}
       </header>
       <main>{body}</main>
-      {room.notice && <Notice>{room.notice}</Notice>}
+      {room.notice !== null && <Notice>{room.notice}</Notice>}
     </div>
   );
 }
@@ -132,7 +141,7 @@ function Message(props: { title: string; text?: string | null; home?: boolean; c
   return (
     <Card className="mx-auto mt-16 max-w-md p-6">
       <h1 className="font-serif text-3xl text-indigo">{props.title}</h1>
-      {props.text && <p className="mt-2 text-muted">{props.text}</p>}
+      {props.text !== undefined && props.text !== null && <p className="mt-2 text-muted">{props.text}</p>}
       {props.children}
       {props.home && (
         <Button className="mt-5" onClick={() => navigate("/")}>

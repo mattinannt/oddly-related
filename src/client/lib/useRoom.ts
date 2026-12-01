@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CLOSE_REMOVED, CLOSE_ROOM_GONE, type ClientMessage, type ServerMessage } from "../../game/protocol";
+import { CLOSE_REMOVED, CLOSE_ROOM_GONE, parseServerMessage, type ClientMessage } from "../../game/protocol";
 import type { Action, RoomView } from "../../game/types";
 
 export type Connection = "connecting" | "open" | "reconnecting";
@@ -41,16 +41,17 @@ export function useRoom(code: string, token: string, enabled: boolean): RoomConn
       );
       socket.current = ws;
 
-      ws.onopen = () => {
+      ws.addEventListener("open", () => {
         attempt = 0;
         setConnection("open");
         heartbeat = setInterval(() => {
           if (ws.readyState === WebSocket.OPEN) ws.send("ping");
         }, 20_000);
-      };
-      ws.onmessage = (event) => {
+      });
+      ws.addEventListener("message", (event: MessageEvent<unknown>) => {
         if (typeof event.data !== "string" || event.data === "pong") return;
-        const message = JSON.parse(event.data) as ServerMessage;
+        const message = parseServerMessage(event.data);
+        if (!message) return;
         if (message.type === "state") {
           setView(message.view);
           setClockOffset(message.view.now - Date.now());
@@ -59,15 +60,20 @@ export function useRoom(code: string, token: string, enabled: boolean): RoomConn
         } else if (message.type === "removed") {
           setEnded("removed");
         }
-      };
-      ws.onclose = (event) => {
+      });
+      ws.addEventListener("close", (event) => {
         clearInterval(heartbeat);
         if (disposed) return;
-        if (event.code === CLOSE_REMOVED) return setEnded("removed");
-        if (event.code === CLOSE_ROOM_GONE) return setEnded("gone");
-        setConnection("reconnecting");
-        retryTimer = setTimeout(open, Math.min(5000, 400 * 2 ** attempt++));
-      };
+        if (event.code === CLOSE_REMOVED) {
+          setEnded("removed");
+        } else if (event.code === CLOSE_ROOM_GONE) {
+          setEnded("gone");
+        } else {
+          setConnection("reconnecting");
+          retryTimer = setTimeout(open, Math.min(5000, 400 * 2 ** attempt));
+          attempt += 1;
+        }
+      });
     };
 
     open();
@@ -81,7 +87,7 @@ export function useRoom(code: string, token: string, enabled: boolean): RoomConn
   }, [code, token, enabled]);
 
   useEffect(() => {
-    if (!notice) return;
+    if (notice === null) return;
     const timer = setTimeout(() => setNotice(null), 4000);
     return () => clearTimeout(timer);
   }, [notice]);

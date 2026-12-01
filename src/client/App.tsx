@@ -8,8 +8,8 @@ export function App() {
   const path = usePath();
   if (path === "/") return <Landing />;
 
-  const code = /^\/r\/([^/]+)\/?$/.exec(path)?.[1]?.toUpperCase();
-  if (code && CODE_PATTERN.test(code)) return <RoomPage key={code} code={code} />;
+  const code = /^\/r\/([^/]+)\/?$/u.exec(path)?.[1]?.toUpperCase();
+  if (code !== undefined && CODE_PATTERN.test(code)) return <RoomPage key={code} code={code} />;
 
   return (
     <Card className="mx-auto mt-24 max-w-md p-6">

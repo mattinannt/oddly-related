@@ -67,7 +67,7 @@ const paced = (ms: number) => Math.round(ms / speed);
 /** Timings in milliseconds. At full speed the page settles about 1.3 seconds after the first drop appears. */
 export const INK = {
   /** First drops start within this window, several at a time. */
-  starts: [0, 90, 180, 290, 400].map(paced),
+  starts: [0, 90, 180, 290, 400].map((ms) => paced(ms)),
   /** How long a drop falls before it lands. */
   fall: paced(180),
   /** How much later a fragment's second drop lands. */
@@ -78,10 +78,10 @@ export const INK = {
   splat: paced(260),
 };
 
-const INK_TOTAL = INK.starts.at(-1)! + INK.fall + INK.second + INK.bloom + 80;
+const INK_TOTAL = Math.max(...INK.starts) + INK.fall + INK.second + INK.bloom + 80;
 
 /** When a fragment's first drop starts to fall, by its place on the page. */
-export const inkDelay = (index: number): number => INK.starts[(index * 7 + 3) % INK.starts.length]!;
+export const inkDelay = (index: number): number => INK.starts[(index * 7 + 3) % INK.starts.length] ?? 0;
 
 export type InkPhase = "waiting" | "playing" | "settled";
 
@@ -98,7 +98,11 @@ function alreadyPlayed(key: string): boolean {
 function loaded(src: string): Promise<void> {
   return new Promise((resolve) => {
     const image = new Image();
-    image.onload = image.onerror = () => resolve();
+    const done = () => {
+      resolve();
+    };
+    image.addEventListener("load", done);
+    image.addEventListener("error", done);
     image.src = src;
   });
 }
@@ -127,10 +131,14 @@ export function useInkIntro(code: string, game: GameView, dealtHere: boolean): I
     let cancelled = false;
     // Hold the drops until the pictures are in, so pigment never spreads into nothing.
     const pictures = Promise.all(pageIds.split(",").map((id) => loaded(fragmentSrc(id))));
-    const patience = new Promise((resolve) => setTimeout(resolve, 1500));
-    void Promise.race([pictures, patience]).then(() => {
-      if (!cancelled) setPhase("playing");
+    const patience = new Promise<void>((resolve) => {
+      setTimeout(resolve, 1500);
     });
+    const start = async () => {
+      await Promise.race([pictures, patience]);
+      if (!cancelled) setPhase("playing");
+    };
+    void start();
     return () => {
       cancelled = true;
     };

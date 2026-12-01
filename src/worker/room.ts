@@ -5,7 +5,8 @@ import { act, createRoom, join, nextDeadline, setConnected, tick, viewFor } from
 import {
   CLOSE_REMOVED,
   CLOSE_ROOM_GONE,
-  type ClientMessage,
+  isRecord,
+  parseClientMessage,
   type JoinResult,
   type ServerMessage,
 } from "../game/protocol";
@@ -70,7 +71,7 @@ export class RoomObject extends DurableObject<Env> {
     const stored = this.stored;
     if (!stored) return { ok: false, reason: "not-found", message: "This room does not exist any more." };
     const known = stored.tokens[token];
-    if (known) return { ok: true, playerId: known };
+    if (known !== undefined) return { ok: true, playerId: known };
     if (stored.room.demo && stored.room.players.some((p) => !p.bot)) {
       return { ok: false, reason: "private", message: "This is someone's demo game. Start your own from the home page." };
     }
@@ -98,8 +99,8 @@ export class RoomObject extends DurableObject<Env> {
     const token = new URL(request.url).searchParams.get("token") ?? "";
     const playerId = this.stored?.tokens[token];
     const { 0: client, 1: server } = new WebSocketPair();
-    this.ctx.acceptWebSocket(server, playerId ? [playerId] : []);
-    if (!this.stored || !playerId) {
+    this.ctx.acceptWebSocket(server, playerId === undefined ? [] : [playerId]);
+    if (!this.stored || playerId === undefined) {
       // A browser cannot read the body of a failed upgrade, so accept and say why.
       server.close(this.stored ? CLOSE_REMOVED : CLOSE_ROOM_GONE, "Not a member of this room");
       return new Response(null, { status: 101, webSocket: client });
@@ -114,11 +115,11 @@ export class RoomObject extends DurableObject<Env> {
 
   override async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
     const stored = this.stored;
-    const playerId = (ws.deserializeAttachment() as Attachment | null)?.playerId;
-    if (!stored || !playerId || typeof raw !== "string") return;
+    const playerId = this.playerOf(ws);
+    if (!stored || playerId === null || typeof raw !== "string") return;
     try {
-      const message = JSON.parse(raw) as ClientMessage;
-      if (message.type !== "action") return;
+      const message = parseClientMessage(raw);
+      if (!message) throw new RuleError("That message was not understood.");
       stored.room = act(stored.room, playerId, message.action, this.context());
       this.botsStalled = false;
     } catch (error) {
@@ -145,8 +146,8 @@ export class RoomObject extends DurableObject<Env> {
 
   private async dropped(ws: WebSocket): Promise<void> {
     const stored = this.stored;
-    const playerId = (ws.deserializeAttachment() as Attachment | null)?.playerId;
-    if (!stored || !playerId) return;
+    const playerId = this.playerOf(ws);
+    if (!stored || playerId === null) return;
     // A player with a second tab open is still here.
     const stillOpen = this.ctx.getWebSockets(playerId).some((s) => s !== ws && s.readyState === WebSocket.OPEN);
     if (stillOpen) return;
@@ -214,8 +215,8 @@ export class RoomObject extends DurableObject<Env> {
     await this.ctx.storage.setAlarm(Math.min(...due));
 
     for (const ws of this.ctx.getWebSockets()) {
-      const playerId = (ws.deserializeAttachment() as Attachment | null)?.playerId;
-      if (!playerId) continue;
+      const playerId = this.playerOf(ws);
+      if (playerId === null) continue;
       if (present.has(playerId)) {
         this.send(ws, { type: "state", view: viewFor(stored.room, playerId, now) });
       } else {
@@ -223,6 +224,12 @@ export class RoomObject extends DurableObject<Env> {
         ws.close(CLOSE_REMOVED, "Removed from the room");
       }
     }
+  }
+
+  /** The player a socket belongs to, as stored on the socket when it was accepted. */
+  private playerOf(ws: WebSocket): string | null {
+    const attachment: unknown = ws.deserializeAttachment();
+    return isRecord(attachment) && typeof attachment.playerId === "string" ? attachment.playerId : null;
   }
 
   private send(ws: WebSocket, message: ServerMessage): void {

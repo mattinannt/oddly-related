@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { BOT_NAMES, WORD_BANK, nextBotStep } from "../src/game/bots";
 import { DECK } from "../src/game/deck";
 import { act, currentTurn, friendsOf, join, setConnected, tick } from "../src/game/engine";
-import type { Room } from "../src/game/types";
 import { Table } from "./helpers";
 
 function demoTable(seed: number): Table {
@@ -57,7 +56,7 @@ describe("a demo game", () => {
       for (let i = 0; i < 2000 && !table.game.winner; i++) {
         const turn = currentTurn(table.game);
         const guessing = friendsOf(table.room.players, table.game, turn.team).some((p) => p.id === "you");
-        if (turn.clue && guessing && !table.game.proposals.you) {
+        if (turn.clue && guessing && table.game.proposals.you === undefined) {
           // The person follows the key half of the time and guesses blindly otherwise.
           const pool = table.rng() < 0.5 ? table.hidden("sun") : table.game.page.filter((id) => !(id in table.game.revealed));
           table.do("you", { type: "propose", target: pool[0] ?? table.game.page.find((id) => !(id in table.game.revealed))! });
@@ -71,7 +70,7 @@ describe("a demo game", () => {
 
 /** Runs the next bot step, or lets time pass when the bots are waiting. */
 function advance(table: Table): void {
-  const step = nextBotStep(table.room as Room, table.rng);
+  const step = nextBotStep(table.room, table.rng);
   if (step) table.room = act(table.room, step.playerId, step.action, table.ctx);
   else {
     table.now += 3000;

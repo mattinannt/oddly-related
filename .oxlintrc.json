@@ -1,0 +1,84 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "react", "jsx-a11y", "vitest"],
+  // Type-aware rules catch unsafe casts, unhandled promises and loose truthiness checks.
+  "options": { "typeAware": true },
+  // Every category that finds real problems is an error. "style" and "restriction" are
+  // matters of taste, so rules from those are picked one by one below.
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error",
+    "pedantic": "error"
+  },
+  "rules": {
+    // Picked from "style" and "restriction".
+    "eqeqeq": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-param-reassign": "error",
+    "no-alert": "error",
+    "no-console": ["error", {"allow": ["error", "warn"]}],
+    "default-case-last": "error",
+    "no-else-return": "error",
+    "curly": ["error", "multi-line"],
+    "import/no-cycle": "error",
+    "import/no-default-export": "error",
+    "import/no-duplicates": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-definitions": ["error", "interface"],
+    "react/button-has-type": "error",
+    "react/jsx-no-useless-fragment": "error",
+    "react/self-closing-comp": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "typescript/no-confusing-void-expression": ["error", {"ignoreArrowShorthand": true}],
+    "typescript/strict-boolean-expressions": ["error", {"allowNullableBoolean": true}],
+    "import/no-unassigned-import": ["error", {"allow": ["**/*.css"]}],
+
+    // Size limits, raised from the defaults so a React component with its markup fits.
+    "max-lines": ["error", { "max": 400, "skipBlankLines": true, "skipComments": true }],
+    "max-lines-per-function": ["error", { "max": 120, "skipBlankLines": true, "skipComments": true }],
+
+    // Switched off, each for a whole class of false positives.
+    // The JSX transform imports React by itself.
+    "react/react-in-jsx-scope": "off",
+    // Would force readonly wrappers around every library type.
+    "typescript/prefer-readonly-parameter-types": "off",
+    // An effect that sometimes returns a cleanup is ordinary React.
+    "typescript/consistent-return": "off",
+    // "if (!x) a else b" is often the clearer order.
+    "no-negated-condition": "off",
+    "unicorn/no-negated-condition": "off",
+    // role="status" on a div is correct; <output> means something else.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    // The name and clue fields are the only thing to do on their screens.
+    "jsx-a11y/no-autofocus": "off",
+    // Rejects "nickname", which is a valid autocomplete value.
+    "jsx-a11y/autocomplete-valid": "off"
+  },
+  "overrides": [
+    {
+      // Tests assert on things the types cannot promise and loop over simulated games.
+      "files": ["tests/**", "e2e/**"],
+      "rules": {
+        "typescript/no-non-null-assertion": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "vitest/no-conditional-in-test": "off",
+        "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+        "require-unicode-regexp": "off",
+        "max-lines-per-function": "off",
+        "max-lines": "off",
+        "no-await-in-loop": "off"
+      }
+    },
+    {
+      // Tools and the Workers runtime require a default export here.
+      "files": ["*.config.ts", "src/worker/index.ts"],
+      "rules": { "import/no-default-export": "off" }
+    }
+  ],
+  "ignorePatterns": ["dist", ".wrangler", "worker-configuration.d.ts", "test-results", "playwright-report"]
+}

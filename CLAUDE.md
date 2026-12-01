@@ -9,6 +9,8 @@ A browser game for teams, run as one Cloudflare Worker. Setup, commands and layo
 - **Rules live in `src/game`.** It is plain TypeScript shared by the browser and the server. Change a rule there, with a unit test in `tests`.
 - **The key is secret.** A Friend's browser receives the key only once the game is over. `viewFor` in `src/game/engine.ts` is the one place that decides what a player sees.
 - **Before committing**, run `npm run typecheck`, `npm run lint`, `npm test` and `npm run e2e`. CI runs the same.
+- **Lint.** `npm run lint` runs Oxlint with type-aware rules, configured in `.oxlintrc.json`. Fix the code a rule points at. Switch a rule off only for a whole class of false positives, in the config, with the reason beside it; a one-line `oxlint-disable-next-line` needs the reason on the same line.
+- **Data from outside.** Anything parsed from JSON is `unknown` until a function in `src/game/protocol.ts` has checked it.
 - **Decisions.** Read [docs/adr](docs/adr) before changing how the game is hosted or stored.
 
 ## Trying things out

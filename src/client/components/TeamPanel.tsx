@@ -47,7 +47,7 @@ export function TeamPanel({ team, game, players, youId, hostId, isHost, onAssign
 
       <ul className="mt-4 space-y-1.5 text-[0.95rem]">
         {dreamer && (
-          <PlayerRow player={dreamer} role="Dreamer" youId={youId} hostId={hostId} onRemove={isHost ? onRemove : undefined} />
+          <PlayerRow player={dreamer} badge="Dreamer" youId={youId} hostId={hostId} onRemove={isHost ? onRemove : undefined} />
         )}
         {!dreamer && <li className="text-sm text-muted italic">No Dreamer right now.</li>}
         {friends.map((p) => (
@@ -101,13 +101,13 @@ export function TeamPanel({ team, game, players, youId, hostId, isHost, onAssign
 
 function PlayerRow(props: {
   player: Player;
-  role?: string;
+  badge?: string;
   youId: string;
   hostId: string | null;
   onRemove?: (playerId: string) => void;
   onMakeDreamer?: (playerId: string) => void;
 }) {
-  const { player, role, youId, hostId, onRemove, onMakeDreamer } = props;
+  const { player, badge, youId, hostId, onRemove, onMakeDreamer } = props;
   const away = !player.connected && !player.bot;
   const tags = [player.id === youId ? "you" : null, player.bot ? "bot" : null, player.id === hostId ? "host" : null, away ? "away" : null]
     .filter(Boolean)
@@ -116,7 +116,9 @@ function PlayerRow(props: {
     <li className="flex min-h-8 items-center gap-2">
       <span className={`size-2 shrink-0 rounded-full ${away ? "bg-line" : "bg-teal"}`} aria-hidden="true" />
       <span className={`truncate font-semibold ${away ? "text-muted" : ""}`}>{player.name}</span>
-      {role && <span className="rounded-full bg-violet/15 px-2 py-0.5 text-xs font-semibold text-violet-deep">{role}</span>}
+      {badge !== undefined && (
+        <span className="rounded-full bg-violet/15 px-2 py-0.5 text-xs font-semibold text-violet-deep">{badge}</span>
+      )}
       {tags && <span className="shrink-0 text-xs text-muted">{tags}</span>}
       <span className="ml-auto flex shrink-0 items-center gap-2">
         {onMakeDreamer && (

@@ -118,12 +118,14 @@ describe("clues", () => {
   });
 });
 
+/** Six players, so the guessing team has two Friends, with a clue already given. */
+function withTwoFriends(): Table {
+  const table = new Table(5).sit("Ada", "Ben", "Cal", "Dee", "Eve", "Fay").do("ada", { type: "start" });
+  table.clue("sea", 2);
+  return table;
+}
+
 describe("proposals and agreement", () => {
-  const withTwoFriends = () => {
-    const table = new Table(5).sit("Ada", "Ben", "Cal", "Dee", "Eve", "Fay").do("ada", { type: "start" });
-    table.clue("sea", 2);
-    return table;
-  };
 
   it("needs a clue first and comes from Friends on the guessing team", () => {
     const table = startedTable();

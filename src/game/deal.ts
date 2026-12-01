@@ -4,14 +4,17 @@ export function shuffled<T>(items: readonly T[], rng: () => number): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j]!, out[i]!];
+    const a = out[i];
+    const b = out[j];
+    if (a !== undefined && b !== undefined) [out[i], out[j]] = [b, a];
   }
   return out;
 }
 
 export function pick<T>(items: readonly T[], rng: () => number): T {
-  if (items.length === 0) throw new Error("Cannot pick from an empty list");
-  return items[Math.floor(rng() * items.length)]!;
+  const item = items[Math.floor(rng() * items.length)];
+  if (item === undefined) throw new Error("Cannot pick from an empty list");
+  return item;
 }
 
 /** How many fragments go on the page for a deck of the given size. */

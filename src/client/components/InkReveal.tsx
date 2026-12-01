@@ -15,7 +15,7 @@ function reach(landing: Landing): number {
  * so it ignores the pointer and is hidden from screen readers.
  */
 export function InkReveal({ id, delay }: { id: string; delay: number }) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const uid = useId().replaceAll(/[^a-zA-Z0-9]/gu, "");
   const landings = landingsFor(id);
 
   return (
@@ -32,7 +32,7 @@ export function InkReveal({ id, delay }: { id: string; delay: number }) {
             <g filter={`url(#${uid}-edge)`}>
               {landings.map((landing, i) => (
                 <circle
-                  key={i}
+                  key={`${landing.x}-${landing.y}`}
                   cx={landing.x * 100}
                   cy={landing.y * 100}
                   r={reach(landing)}
@@ -54,7 +54,7 @@ export function InkReveal({ id, delay }: { id: string; delay: number }) {
         const start = delay + i * INK.second;
         return (
           <span
-            key={i}
+            key={`${landing.x}-${landing.y}`}
             className="absolute size-0"
             style={{
               left: `${landing.x * 100}%`,
