@@ -66,7 +66,7 @@ export function InkReveal({ id, delay }: { id: string; delay: number }) {
               className="absolute -top-[7px] -left-[5px] h-3.5 w-2.5 rounded-[50%]"
               style={{
                 backgroundColor: landing.color,
-                animation: `ink-splat 260ms ease-out ${start + INK.fall}ms forwards`,
+                animation: `ink-splat ${INK.splat}ms ease-out ${start + INK.fall}ms forwards`,
               }}
             />
           </span>

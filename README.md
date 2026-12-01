@@ -49,6 +49,10 @@ npm run typecheck
 ```
 
 ```bash
+npm run lint
+```
+
+```bash
 npx playwright install chromium
 ```
 
@@ -57,6 +61,8 @@ npm run e2e
 ```
 
 Runs the browser tests: a demo game played to the end, and four players creating a room and locking in a fragment. The first command downloads the browser and is needed once.
+
+Every push and pull request runs all of these checks in GitHub Actions.
 
 ## Deploy
 
@@ -71,6 +77,8 @@ npm run deploy
 ```
 
 The first deploy creates the Worker and its Durable Object, and serves the game at the address set under `routes` in `wrangler.jsonc`. That domain has to be a zone in the same Cloudflare account; Cloudflare then creates the DNS record and certificate itself. Change or remove the `routes` line to deploy somewhere else.
+
+The domain is attached during the real deploy, so a dry run cannot tell you whether it will work. If that step fails, check that Wrangler is logged in to the account that owns the zone (`npx wrangler whoami`); you can pin it by adding `"account_id"` to `wrangler.jsonc`.
 
 ## How it is built
 

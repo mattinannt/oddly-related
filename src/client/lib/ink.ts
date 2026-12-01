@@ -56,17 +56,27 @@ const FALLBACK: readonly Landing[] = [{ x: 0.5, y: 0.5, color: "#7b5b9a" }];
 
 export const landingsFor = (id: string): readonly Landing[] => LANDINGS[id] ?? FALLBACK;
 
-/** Timings in milliseconds. The whole page settles about 1.3 seconds after the first drop appears. */
+/**
+ * "?ink=0.2" on the address the app is first opened with plays the reveal at a
+ * fifth of its speed. It exists so a frame can be captured mid-spread when
+ * tuning the effect.
+ */
+const speed = Math.min(1, Math.max(0.05, Number(new URLSearchParams(window.location.search).get("ink")) || 1));
+const paced = (ms: number) => Math.round(ms / speed);
+
+/** Timings in milliseconds. At full speed the page settles about 1.3 seconds after the first drop appears. */
 export const INK = {
   /** First drops start within this window, several at a time. */
-  starts: [0, 90, 180, 290, 400],
+  starts: [0, 90, 180, 290, 400].map(paced),
   /** How long a drop falls before it lands. */
-  fall: 180,
+  fall: paced(180),
   /** How much later a fragment's second drop lands. */
-  second: 110,
+  second: paced(110),
   /** How long the pigment takes to spread across a fragment. */
-  bloom: 620,
-} as const;
+  bloom: paced(620),
+  /** How long the mark a drop leaves takes to fade. */
+  splat: paced(260),
+};
 
 const INK_TOTAL = INK.starts.at(-1)! + INK.fall + INK.second + INK.bloom + 80;
 
@@ -100,6 +110,8 @@ function loaded(src: string): Promise<void> {
  */
 export function useInkIntro(code: string, game: GameView, dealtHere: boolean): InkPhase {
   const key = `half-awake:ink:${code}:${game.number}`;
+  // A string, so the effect below does not restart every time the room sends a fresh copy of the same page.
+  const pageIds = game.page.join(",");
   const [phase, setPhase] = useState<InkPhase>(() => {
     const untouched = game.turns.length === 1 && !game.turns[0]?.clue && Object.keys(game.revealed).length === 0;
     return dealtHere && untouched && !prefersStillness() && !alreadyPlayed(key) ? "waiting" : "settled";
@@ -114,7 +126,7 @@ export function useInkIntro(code: string, game: GameView, dealtHere: boolean): I
     }
     let cancelled = false;
     // Hold the drops until the pictures are in, so pigment never spreads into nothing.
-    const pictures = Promise.all(game.page.map((id) => loaded(fragmentSrc(id))));
+    const pictures = Promise.all(pageIds.split(",").map((id) => loaded(fragmentSrc(id))));
     const patience = new Promise((resolve) => setTimeout(resolve, 1500));
     void Promise.race([pictures, patience]).then(() => {
       if (!cancelled) setPhase("playing");
@@ -122,8 +134,7 @@ export function useInkIntro(code: string, game: GameView, dealtHere: boolean): I
     return () => {
       cancelled = true;
     };
-    // The page of a game never changes, so the phase is the only trigger.
-  }, [phase]);
+  }, [phase, key, pageIds]);
 
   useEffect(() => {
     if (phase !== "playing") return;

@@ -17,19 +17,23 @@ export function RoomPage({ code }: { code: string }) {
   const [phase, setPhase] = useState<Phase>("joining");
   const [problem, setProblem] = useState<string | null>(null);
 
+  // Joining uses the name as it was when the request started; typing must not restart it.
+  const nameAtJoin = useRef(name);
+  nameAtJoin.current = name;
+
   useEffect(() => {
     if (phase !== "joining") return;
     let cancelled = false;
-    void joinRoom(code, token, name).then((result) => {
+    const joiningAs = nameAtJoin.current;
+    void joinRoom(code, token, joiningAs).then((result) => {
       if (cancelled) return;
       if (result.ok) return setPhase("in");
-      setProblem(result.reason === "invalid" && !name.trim() ? null : result.message);
+      setProblem(result.reason === "invalid" && !joiningAs.trim() ? null : result.message);
       setPhase(result.reason === "invalid" ? "name" : "failed");
     });
     return () => {
       cancelled = true;
     };
-    // The name is read when joining starts; typing must not restart the request.
   }, [phase, code, token]);
 
   const room = useRoom(code, token, phase === "in");
