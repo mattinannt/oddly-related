@@ -4,6 +4,10 @@ Half Awake is a browser game for teams who are already on a call together. Two f
 
 It needs four or more players, and a game takes ten to fifteen minutes. There are no accounts: one person creates a room and shares the link.
 
+## Themes
+
+Choose **Classic** or **Christmas** before creating a room or starting a demo. Everyone who joins gets the same theme. Each deck contains 48 illustrations and each game deals 20. Rematches in the same room favor the least recently seen fragments, so consecutive games have no pictures in common.
+
 ## How to play
 
 1. **Two dreams, one page.** Everyone sees the same page of fragments. Some belong to team Sun's dream, some to team Moon's, and a few are strays that belong to nobody.
@@ -11,12 +15,15 @@ It needs four or more players, and a game takes ten to fifteen minutes. There ar
 3. **Friends agree, then lock in.** The rest of the team are Friends. Each Friend taps the fragment they think the Dreamer means, and everyone sees who is pointing where. When all Friends on the team point at the same fragment, it locks in after a three-second countdown. Moving your marker cancels the countdown.
 4. **What a lock-in does.**
    - A fragment of your own dream goes into your journal, and you may guess again. You get one guess more than the clue's number.
+   - Exactly one fragment hides the Nightmare. Lock it in and your team immediately loses. Only Dreamers see its red mark until the game ends.
    - A stray ends your turn.
    - A rival fragment goes into the other team's journal and ends your turn.
    - After at least one guess, Friends can also agree to stop.
-5. **Winning.** The first team to recover its whole dream wins. The key is then shown to everyone, and each journal lists that team's clues with the fragments recovered under them.
+5. **Winning.** Recover your whole dream first, or win when the other team wakes the Nightmare. The key is then shown to everyone, and each journal lists that team's clues with the fragments recovered under them.
 
-The starting team is picked at random and has one more fragment to recover.
+The starting team is picked at random and has eight fragments to recover. The other team has seven. Four are strays.
+
+Match a multi-fragment clue to see the recovered pictures come together. Click or tap a reveal, or press Escape, to dismiss it. The game respects reduced motion preferences, including for the snow in Christmas games.
 
 To look around on your own, press **Try a demo** on the start page. You play as a Friend with five bots: your bot teammate follows your proposal, and the other team plays by itself.
 
@@ -60,7 +67,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-Runs the browser tests: a demo game played to the end, and four players creating a room and locking in a fragment. The first command downloads the browser and is needed once.
+Runs the browser tests: a demo and rematch, room access, reduced motion and four-player games covering clues, mistakes and the Nightmare. The first command downloads the browser and is needed once.
 
 Every push and pull request runs all of these checks in GitHub Actions.
 
@@ -97,7 +104,5 @@ The words used throughout the code are defined in [GLOSSARY.md](GLOSSARY.md). De
 ## Adding fragments
 
 1. Put a square WebP with a transparent background in `public/fragments`.
-2. Add an entry for it to `src/game/fragments.json`.
+2. Add an entry with its theme, dimensions and description to `src/game/fragments.json`.
 3. Add a few clue words for it to `WORD_BANK` in `src/game/bots.ts`, so the demo bots can use it.
-
-A page shows 12 fragments. Once the deck holds 20 or more, it shows 20, and each game deals a random selection.

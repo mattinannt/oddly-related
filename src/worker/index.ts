@@ -28,13 +28,15 @@ const problem = (status: number, message: string) => Response.json({ message }, 
 
 async function createRoom(request: Request, env: Env): Promise<Response> {
   const body = await readJson(request);
+  const theme = body.theme ?? "classic";
+  if (theme !== "classic" && theme !== "christmas") return problem(400, "Unknown theme.");
   const demo = body.demo === true;
   const pace = demo && typeof body.pace === "number" ? Math.min(1, Math.max(0.05, body.pace)) : 1;
   for (let attempt = 0; attempt < 8; attempt++) {
     const code = randomCode();
     // One try at a time: the next code is only needed if this one is taken.
     // oxlint-disable-next-line no-await-in-loop
-    if (await env.ROOMS.getByName(code).create({ code, demo, pace })) {
+    if (await env.ROOMS.getByName(code).create({ code, demo, pace, theme })) {
       return Response.json({ code } satisfies CreateRoomResponse, { status: 201 });
     }
   }

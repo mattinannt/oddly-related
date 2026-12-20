@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { BOT_NAMES, nextBotStep } from "../game/bots";
-import { DECK } from "../game/deck";
+import { deckFor } from "../game/deck";
 import { act, createRoom, join, nextDeadline, setConnected, tick, viewFor } from "../game/engine";
 import {
   CLOSE_REMOVED,
@@ -10,7 +10,7 @@ import {
   type JoinResult,
   type ServerMessage,
 } from "../game/protocol";
-import { RuleError, type Context, type Room, type TeamId } from "../game/types";
+import { RuleError, type Context, type Room, type TeamId, type Theme } from "../game/types";
 
 /** A room deletes itself after this long without anyone doing anything. */
 const IDLE_MS = 24 * 60 * 60 * 1000;
@@ -52,10 +52,10 @@ export class RoomObject extends DurableObject<Env> {
   // -- Called by the Worker -------------------------------------------------
 
   /** Sets the room up. Returns false if this code is already taken. */
-  async create(input: { code: string; demo: boolean; pace: number }): Promise<boolean> {
+  async create(input: { code: string; theme: Theme; demo: boolean; pace: number }): Promise<boolean> {
     if (this.stored) return false;
     const now = Date.now();
-    let room = createRoom(input.code, { demo: input.demo, pace: input.pace, now });
+    let room = createRoom(input.code, { theme: input.theme, demo: input.demo, pace: input.pace, now });
     if (input.demo) {
       BOT_NAMES.forEach((name, i) => {
         room = join(room, { id: `bot-${i + 1}`, name, bot: true, team: DEMO_BOT_TEAMS[i] }, { now });
@@ -84,7 +84,7 @@ export class RoomObject extends DurableObject<Env> {
     } catch (error) {
       if (!(error instanceof RuleError)) throw error;
       const full = error.message.includes("full");
-      return { ok: false, reason: full ? "full" : "invalid", message: error.message };
+      return { ok: false, theme: stored.room.theme, reason: full ? "full" : "invalid", message: error.message };
     }
     stored.tokens[token] = playerId;
     await this.commit({ activity: true });
@@ -187,7 +187,7 @@ export class RoomObject extends DurableObject<Env> {
   // -- Internals ------------------------------------------------------------
 
   private context(): Context {
-    return { now: Date.now(), rng: Math.random, deck: DECK };
+    return { now: Date.now(), rng: Math.random, deck: deckFor(this.stored?.room.theme ?? "classic") };
   }
 
   private expiresAt(stored: Stored): number {

@@ -1,6 +1,6 @@
-import { DECK } from "../src/game/deck";
+import { deckFor } from "../src/game/deck";
 import { act, createRoom, currentTurn, join, setConnected, tick } from "../src/game/engine";
-import { otherTeam, type Action, type Context, type Owner, type Room, type TeamId } from "../src/game/types";
+import { otherTeam, type Action, type Context, type Owner, type Room, type TeamId, type Theme } from "../src/game/types";
 
 /** A small seeded generator so every test run deals the same pages. */
 export function seeded(seed: number): () => number {
@@ -19,13 +19,13 @@ export class Table {
   now = 1_000;
   rng: () => number;
 
-  constructor(seed = 1, options: { demo?: boolean } = {}) {
+  constructor(seed = 1, options: { demo?: boolean; theme?: Theme } = {}) {
     this.rng = seeded(seed);
-    this.room = createRoom("TEST", { demo: options.demo ?? false, pace: 1, now: this.now });
+    this.room = createRoom("TEST", { theme: options.theme, demo: options.demo ?? false, pace: 1, now: this.now });
   }
 
   get ctx(): Context {
-    return { now: this.now, rng: this.rng, deck: DECK };
+    return { now: this.now, rng: this.rng, deck: deckFor(this.room.theme) };
   }
 
   get game() {

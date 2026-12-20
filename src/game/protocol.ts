@@ -1,4 +1,4 @@
-import type { Action, RoomView } from "./types";
+import type { Action, RoomView, Theme } from "./types";
 
 /** What a browser sends over the room's WebSocket. */
 export interface ClientMessage {
@@ -15,9 +15,10 @@ export type ServerMessage =
 
 export type JoinFailure = "not-found" | "full" | "private" | "invalid";
 
-export type JoinResult = { ok: true; playerId: string } | { ok: false; reason: JoinFailure; message: string };
+export type JoinResult = { ok: true; playerId: string } | { ok: false; reason: JoinFailure; message: string; theme?: Theme };
 
 export interface CreateRoomRequest {
+  theme?: Theme;
   demo?: boolean;
   /** Demo games only: a number below 1 makes the bots and the countdown faster. */
   pace?: number;
@@ -101,5 +102,10 @@ export function parseServerMessage(raw: string): ServerMessage | null {
 
 export function isJoinResult(value: unknown): value is JoinResult {
   if (!isRecord(value)) return false;
-  return value.ok === true ? typeof value.playerId === "string" : value.ok === false && typeof value.message === "string";
+  if (value.ok === true) return typeof value.playerId === "string";
+  return (
+    value.ok === false &&
+    typeof value.message === "string" &&
+    (value.theme === undefined || value.theme === "classic" || value.theme === "christmas")
+  );
 }

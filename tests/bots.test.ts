@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { BOT_NAMES, WORD_BANK, nextBotStep } from "../src/game/bots";
-import { DECK } from "../src/game/deck";
+import { FRAGMENTS } from "../src/game/deck";
 import { act, currentTurn, friendsOf, join, setConnected, tick } from "../src/game/engine";
 import { Table } from "./helpers";
 
 function demoTable(seed: number): Table {
-  const table = new Table(seed, { demo: true });
+  const table = new Table(seed, { demo: true, theme: seed % 2 ? "classic" : "christmas" });
   const teams = ["sun", "sun", "moon", "moon", "moon"] as const;
   BOT_NAMES.forEach((name, i) => {
     table.room = join(table.room, { id: `bot-${i}`, name, bot: true, team: teams[i] }, table.ctx);
@@ -17,7 +17,7 @@ function demoTable(seed: number): Table {
 
 describe("the word bank", () => {
   it("knows every fragment in the deck", () => {
-    for (const id of DECK) expect(WORD_BANK[id]?.length, id).toBeGreaterThan(3);
+    for (const { id } of FRAGMENTS) expect(WORD_BANK[id]?.length, id).toBeGreaterThan(3);
   });
 
   it("holds only words a Dreamer could give as a clue", () => {

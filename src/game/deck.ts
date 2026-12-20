@@ -1,6 +1,8 @@
+import type { Theme } from "./types";
 import manifest from "./fragments.json";
 
 export interface Fragment {
+  theme: string;
   id: string;
   src: string;
   description: string;
@@ -10,5 +12,7 @@ export interface Fragment {
 
 export const FRAGMENTS: readonly Fragment[] = manifest;
 
-/** The ids of every fragment that can be dealt onto a page. */
-export const DECK: readonly string[] = FRAGMENTS.map((f) => f.id);
+const idsFor = (theme: Theme) => FRAGMENTS.filter((f) => f.theme === theme).map((f) => f.id);
+const decks = { classic: idsFor("classic"), christmas: idsFor("christmas") };
+
+export const deckFor = (theme: Theme): readonly string[] => decks[theme];

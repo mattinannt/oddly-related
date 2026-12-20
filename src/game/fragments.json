@@ -2,85 +2,769 @@
   {
     "id": "whale-cloud",
     "src": "fragments/whale-cloud.webp",
-    "description": "Cloud bank with a whale’s tail and belly",
+    "description": "Sleeping whale with sunset clouds on its back",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "wave-book",
     "src": "fragments/wave-book.webp",
     "description": "Open book with pages curling into a wave",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "sailboat-cup",
     "src": "fragments/sailboat-cup.webp",
-    "description": "Paper boat sailing inside a teacup",
+    "description": "Paper boat sailing on waves inside a teacup",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "pear-bulb",
     "src": "fragments/pear-bulb.webp",
     "description": "Pear with a filament and a lightbulb base",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "flamingo-umbrella",
     "src": "fragments/flamingo-umbrella.webp",
     "description": "Folded umbrella with a flamingo’s neck and beak",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "moon-spoon",
     "src": "fragments/moon-spoon.webp",
     "description": "Crescent moon resting in a spoon",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "rainbow-watering-can",
     "src": "fragments/rainbow-watering-can.webp",
     "description": "Watering can with a rainbow for its handle",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "paper-fan-moth",
     "src": "fragments/paper-fan-moth.webp",
     "description": "Moth with a pair of folding fans for wings",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "candle-lighthouse",
     "src": "fragments/candle-lighthouse.webp",
     "description": "Lighthouse with a candle flame as its beacon",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "clock-snail",
     "src": "fragments/clock-snail.webp",
     "description": "Snail carrying a clock for a shell",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "sunflower-key",
     "src": "fragments/sunflower-key.webp",
     "description": "Key with a sunflower surrounding its keyhole",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
   },
   {
     "id": "desert-hourglass",
     "src": "fragments/desert-hourglass.webp",
     "description": "Hourglass holding a sand dune and a cactus",
     "width": 512,
-    "height": 512
+    "height": 512,
+    "theme": "classic"
+  },
+  {
+    "id": "mushroom-house",
+    "src": "fragments/mushroom-house.webp",
+    "description": "Toadstool cottage with a glowing round window",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "fox-moon",
+    "src": "fragments/fox-moon.webp",
+    "description": "Sleeping fox curled into a crescent moon",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "pine-boot",
+    "src": "fragments/pine-boot.webp",
+    "description": "Pine forest growing from a hiking boot",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "jelly-umbrella",
+    "src": "fragments/jelly-umbrella.webp",
+    "description": "Jellyfish with an umbrella canopy",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "violin-wings",
+    "src": "fragments/violin-wings.webp",
+    "description": "Violin with butterfly wings",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "island-turtle",
+    "src": "fragments/island-turtle.webp",
+    "description": "Turtle carrying a mountain island on its shell",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "galaxy-bottle",
+    "src": "fragments/galaxy-bottle.webp",
+    "description": "Corked bottle full of stars and a spiral galaxy",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "rose-trumpet",
+    "src": "fragments/rose-trumpet.webp",
+    "description": "Rose growing from a trumpet",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "orange-balloon",
+    "src": "fragments/orange-balloon.webp",
+    "description": "Orange with a hot air balloon basket",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "letter-bird",
+    "src": "fragments/letter-bird.webp",
+    "description": "Blue bird with a sealed envelope for a wing",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "wave-crown",
+    "src": "fragments/wave-crown.webp",
+    "description": "Golden crown made of curling blue waves",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "eye-camera",
+    "src": "fragments/eye-camera.webp",
+    "description": "Camera with a human eye for a lens",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "flying-fish",
+    "src": "fragments/flying-fish.webp",
+    "description": "Goldfish with dragonfly wings",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "zip-banana",
+    "src": "fragments/zip-banana.webp",
+    "description": "Banana with a zipper down the middle",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "volcano-cone",
+    "src": "fragments/volcano-cone.webp",
+    "description": "Volcano erupting from an ice cream cone",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "piano-shell",
+    "src": "fragments/piano-shell.webp",
+    "description": "Seashell with piano keys inside",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "frog-king",
+    "src": "fragments/frog-king.webp",
+    "description": "Green frog wearing a golden crown",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "circus-top",
+    "src": "fragments/circus-top.webp",
+    "description": "Striped spinning top shaped like a circus tent",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "star-cat",
+    "src": "fragments/star-cat.webp",
+    "description": "Cat sleeping around a golden star",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "brain-tree",
+    "src": "fragments/brain-tree.webp",
+    "description": "Autumn tree with leaves shaped like a brain",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "peacock-pen",
+    "src": "fragments/peacock-pen.webp",
+    "description": "Fountain pen with a peacock feather",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "rocket-pencil",
+    "src": "fragments/rocket-pencil.webp",
+    "description": "Pencil rocket trailing fire",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "donut-planet",
+    "src": "fragments/donut-planet.webp",
+    "description": "Ringed planet made of a pink frosted doughnut",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "suitcase-croc",
+    "src": "fragments/suitcase-croc.webp",
+    "description": "Crocodile made from a travel suitcase",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "berry-heart",
+    "src": "fragments/berry-heart.webp",
+    "description": "Heart-shaped strawberry pierced by an arrow",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "banana-phone",
+    "src": "fragments/banana-phone.webp",
+    "description": "Red telephone with a banana receiver",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "window-bee",
+    "src": "fragments/window-bee.webp",
+    "description": "Bee with stained glass wings",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "watch-compass",
+    "src": "fragments/watch-compass.webp",
+    "description": "Pocket watch with a compass face",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "brush-parrot",
+    "src": "fragments/brush-parrot.webp",
+    "description": "Parrot with paintbrushes for tail feathers",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "dice-bug",
+    "src": "fragments/dice-bug.webp",
+    "description": "Ladybug with dice for a body",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "helmet-fish",
+    "src": "fragments/helmet-fish.webp",
+    "description": "Goldfish swimming in a diving helmet",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "slipper-swan",
+    "src": "fragments/slipper-swan.webp",
+    "description": "Swan shaped like a ballet slipper",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "web-guitar",
+    "src": "fragments/web-guitar.webp",
+    "description": "Guitar with a spiderweb across its sound hole",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "cloud-castle",
+    "src": "fragments/cloud-castle.webp",
+    "description": "Castle on a floating cloud",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "hose-snake",
+    "src": "fragments/hose-snake.webp",
+    "description": "Snake made of a coiled garden hose",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "apple-stairs",
+    "src": "fragments/apple-stairs.webp",
+    "description": "Red apple with a staircase inside",
+    "width": 384,
+    "height": 384,
+    "theme": "classic"
+  },
+  {
+    "id": "mitten-cabin",
+    "src": "fragments/mitten-cabin.webp",
+    "description": "Snowy pine forest in a knitted red mitten",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "cookie-train",
+    "src": "fragments/cookie-train.webp",
+    "description": "Gingerbread train with peppermint wheels",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "owl-book",
+    "src": "fragments/owl-book.webp",
+    "description": "Snowy owl with book pages for wings",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "globe-boat",
+    "src": "fragments/globe-boat.webp",
+    "description": "Golden sailboat inside a snow globe",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "wing-bell",
+    "src": "fragments/wing-bell.webp",
+    "description": "Golden bell with angel wings and a red bow",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "santa-fox",
+    "src": "fragments/santa-fox.webp",
+    "description": "Fox asleep in a Santa hat",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "wreath-clock",
+    "src": "fragments/wreath-clock.webp",
+    "description": "Clock framed by a Christmas wreath",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "candy-clef",
+    "src": "fragments/candy-clef.webp",
+    "description": "Candy cane shaped like a treble clef",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "cocoa-snowman",
+    "src": "fragments/cocoa-snowman.webp",
+    "description": "Snowman in a mug of cocoa",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "gift-whale",
+    "src": "fragments/gift-whale.webp",
+    "description": "Whale carrying a present on its back",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "moon-skate",
+    "src": "fragments/moon-skate.webp",
+    "description": "Ice skate with a crescent moon blade",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "pine-teapot",
+    "src": "fragments/pine-teapot.webp",
+    "description": "Christmas tree growing in a red teapot",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "banana-stocking",
+    "src": "fragments/banana-stocking.webp",
+    "description": "Christmas stocking filled with bananas",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "cookie-wings",
+    "src": "fragments/cookie-wings.webp",
+    "description": "Gingerbread figure with butterfly wings",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "candle-deer",
+    "src": "fragments/candle-deer.webp",
+    "description": "Reindeer with candle antlers",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "house-lantern",
+    "src": "fragments/house-lantern.webp",
+    "description": "Lantern holding a snowy cottage",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "drum-soldier",
+    "src": "fragments/drum-soldier.webp",
+    "description": "Toy soldier with a drum for a belly",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "bunny-cane",
+    "src": "fragments/bunny-cane.webp",
+    "description": "Rabbit with candy cane ears",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "cake-tree",
+    "src": "fragments/cake-tree.webp",
+    "description": "Christmas tree made of frosted cupcakes",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "light-snail",
+    "src": "fragments/light-snail.webp",
+    "description": "Snail made of Christmas lights",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "ice-bear",
+    "src": "fragments/ice-bear.webp",
+    "description": "Polar bear with an iceberg on its back",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "holly-horn",
+    "src": "fragments/holly-horn.webp",
+    "description": "Trumpet with holly growing out of the bell",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "quill-sled",
+    "src": "fragments/quill-sled.webp",
+    "description": "Sled made from a blue feather",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "moon-bauble",
+    "src": "fragments/moon-bauble.webp",
+    "description": "Red ornament holding the moon and stars",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "poppy-gift",
+    "src": "fragments/poppy-gift.webp",
+    "description": "Gift box bursting with red poppies",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "piano-penguin",
+    "src": "fragments/piano-penguin.webp",
+    "description": "Penguin with a keyboard for a belly",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "kiwi-ears",
+    "src": "fragments/kiwi-ears.webp",
+    "description": "Earmuffs made of kiwi fruit",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "cone-mouse",
+    "src": "fragments/cone-mouse.webp",
+    "description": "Mouse with a pine cone body",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "candy-horse",
+    "src": "fragments/candy-horse.webp",
+    "description": "Rocking horse with peppermint runners",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "flake-eye",
+    "src": "fragments/flake-eye.webp",
+    "description": "Blue crystal snowflake with an eye at its center",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "shell-star",
+    "src": "fragments/shell-star.webp",
+    "description": "Starfish tree topper studded with shells",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "pine-mail",
+    "src": "fragments/pine-mail.webp",
+    "description": "Red mailbox filled with fir branches and a letter",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "swan-bells",
+    "src": "fragments/swan-bells.webp",
+    "description": "White swan with bells and a red bow",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "planet-hat",
+    "src": "fragments/planet-hat.webp",
+    "description": "Purple knit hat with a ringed planet on top",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "star-train",
+    "src": "fragments/star-train.webp",
+    "description": "Steam train blowing clouds of golden stars",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "mountain-cone",
+    "src": "fragments/mountain-cone.webp",
+    "description": "Waffle cone filled with snowcapped mountains",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "cracker-firework",
+    "src": "fragments/cracker-firework.webp",
+    "description": "Christmas cracker bursting into fireworks",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "igloo-fire",
+    "src": "fragments/igloo-fire.webp",
+    "description": "Igloo with a smoking chimney",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "crown-bear",
+    "src": "fragments/crown-bear.webp",
+    "description": "Teddy bear wearing a crown of ice",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "flower-cardinal",
+    "src": "fragments/flower-cardinal.webp",
+    "description": "Red cardinal with poinsettia feathers",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "roll-cat",
+    "src": "fragments/roll-cat.webp",
+    "description": "Sleeping cat curled into a cinnamon roll",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "holly-compass",
+    "src": "fragments/holly-compass.webp",
+    "description": "Compass with a snowflake needle and sprigs of holly",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "shark-board",
+    "src": "fragments/shark-board.webp",
+    "description": "Shark fin rising from a snowy snowboard",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "antler-scissors",
+    "src": "fragments/antler-scissors.webp",
+    "description": "Scissors with antlers for handles",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "wing-sleigh",
+    "src": "fragments/wing-sleigh.webp",
+    "description": "Blue sleigh with butterfly wings",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "plum-dancer",
+    "src": "fragments/plum-dancer.webp",
+    "description": "Plum wearing a pink tutu and ballet shoes",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "cookie-tower",
+    "src": "fragments/cookie-tower.webp",
+    "description": "Gingerbread lighthouse on a cookie",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
+  },
+  {
+    "id": "snake-scarf",
+    "src": "fragments/snake-scarf.webp",
+    "description": "Striped scarf with a snake’s head",
+    "width": 384,
+    "height": 384,
+    "theme": "christmas"
   }
 ]

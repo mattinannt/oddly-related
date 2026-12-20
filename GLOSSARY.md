@@ -40,6 +40,9 @@ _Avoid_: Practice mode, tutorial
 
 ### The page
 
+**Theme**:
+The room’s collection of illustrations and scenery, either Classic or Christmas.
+
 **Fragment**:
 One illustrated picture on the page.
 _Avoid_: Card, tile, image
@@ -55,17 +58,20 @@ The set of fragments that belongs to one team.
 A fragment that belongs to neither team.
 _Avoid_: Neutral, blank
 
+**Nightmare**:
+The single hidden fragment that costs the guessing team the game if they lock it in.
+
 **Rival fragment**:
 A fragment that belongs to the other team, seen from the guessing team's side.
 
 **Key**:
-The private assignment of every fragment to a team or to neither, visible only to the Dreamers until the game ends.
+The private assignment of every fragment to a team, a stray or the Nightmare, visible only to the Dreamers until the game ends.
 _Avoid_: Answer key, solution
 
 ### Play
 
 **Game**:
-One deal of the page, played until a team recovers its whole dream.
+One deal of the page, played until a team recovers its whole dream or wakes the Nightmare.
 _Avoid_: Round, match
 
 **Turn**:

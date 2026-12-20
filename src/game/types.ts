@@ -1,7 +1,8 @@
+export type Theme = "classic" | "christmas";
 export type TeamId = "sun" | "moon";
 
-/** Who a fragment belongs to: one of the teams, or nobody. */
-export type Owner = TeamId | "stray";
+/** The mark on a fragment in the key. */
+export type Owner = TeamId | "stray" | "nightmare";
 
 export const TEAMS: readonly TeamId[] = ["sun", "moon"];
 
@@ -40,7 +41,7 @@ export interface Guess {
   owner: Owner;
 }
 
-export type TurnEnd = "limit" | "stop" | "stray" | "rival" | "win";
+export type TurnEnd = "limit" | "stop" | "stray" | "rival" | "nightmare" | "win";
 
 export interface Turn {
   team: TeamId;
@@ -75,6 +76,7 @@ export interface Game {
 
 export interface Room {
   code: string;
+  theme: Theme;
   demo: boolean;
   /** Multiplier on bot delays and the agreement countdown. 1 is normal speed. */
   pace: number;
@@ -86,6 +88,8 @@ export interface Room {
   /** Null while the room is in the lobby. */
   game: Game | null;
   gamesPlayed: number;
+  /** Most recent game each fragment appeared in. Private to the room. */
+  lastDealt?: Record<string, number>;
   createdAt: number;
 }
 
@@ -120,6 +124,7 @@ export class RuleError extends Error {
 /** What one player is allowed to know about the room. */
 export interface RoomView {
   code: string;
+  theme: Theme;
   demo: boolean;
   youId: string;
   hostId: string | null;

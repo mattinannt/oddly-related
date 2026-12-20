@@ -1,23 +1,25 @@
+import { journal } from "../src/game/journal";
 import { describe, expect, it } from "vitest";
 import { deal, split } from "../src/game/deal";
-import { DECK } from "../src/game/deck";
-import { join, journal, nextDeadline, startBlocker, viewFor } from "../src/game/engine";
+import { deckFor } from "../src/game/deck";
+import { join, nextDeadline, startBlocker, viewFor } from "../src/game/engine";
 import { HOST_GRACE_MS, MAX_PLAYERS, RuleError, STOP, otherTeam } from "../src/game/types";
 import { Table, seeded, startedTable } from "./helpers";
 
 describe("the deal", () => {
   it("gives the starting team one more fragment than the other", () => {
-    expect(split(12)).toEqual({ first: 5, second: 4, strays: 3 });
-    expect(split(20)).toEqual({ first: 8, second: 7, strays: 5 });
+    expect(split(12)).toEqual({ first: 5, second: 4, strays: 2 });
+    expect(split(20)).toEqual({ first: 8, second: 7, strays: 4 });
   });
 
   it("puts every fragment of a twelve-fragment deck on the page once", () => {
-    const { page, key, startingTeam } = deal(DECK, seeded(7));
+    const { page, key, startingTeam } = deal(deckFor("classic").slice(0, 12), seeded(7));
     expect(new Set(page).size).toBe(12);
     const owners = Object.values(key);
     expect(owners.filter((o) => o === startingTeam)).toHaveLength(5);
     expect(owners.filter((o) => o === otherTeam(startingTeam))).toHaveLength(4);
-    expect(owners.filter((o) => o === "stray")).toHaveLength(3);
+    expect(owners.filter((o) => o === "stray")).toHaveLength(2);
+    expect(owners.filter((o) => o === "nightmare")).toHaveLength(1);
   });
 });
 
@@ -91,8 +93,8 @@ describe("what players see", () => {
   it("tells everyone how large each dream is", () => {
     const table = startedTable();
     const size = viewFor(table.room, table.friends("sun")[0]!, 0).game!.dreamSize;
-    expect(size[table.game.startingTeam]).toBe(5);
-    expect(size[otherTeam(table.game.startingTeam)]).toBe(4);
+    expect(size[table.game.startingTeam]).toBe(8);
+    expect(size[otherTeam(table.game.startingTeam)]).toBe(7);
   });
 });
 
@@ -111,8 +113,8 @@ describe("clues", () => {
     const dreamer = table.dreamer(table.turn.team);
     expect(() => table.do(dreamer, { type: "clue", word: "deep sea", count: 1 })).toThrow(/single word/);
     expect(() => table.do(dreamer, { type: "clue", word: "sea2", count: 1 })).toThrow(/single word/);
-    expect(() => table.do(dreamer, { type: "clue", word: "sea", count: 0 })).toThrow(/between 1 and 5/);
-    expect(() => table.do(dreamer, { type: "clue", word: "sea", count: 6 })).toThrow(/between 1 and 5/);
+    expect(() => table.do(dreamer, { type: "clue", word: "sea", count: 0 })).toThrow(/between 1 and 8/);
+    expect(() => table.do(dreamer, { type: "clue", word: "sea", count: 9 })).toThrow(/between 1 and 8/);
     table.do(dreamer, { type: "clue", word: " Sea-side ", count: 2 });
     expect(table.turn.clue).toEqual({ word: "Sea-side", count: 2 });
   });
@@ -240,8 +242,8 @@ describe("winning", () => {
   it("goes to the first team to recover its whole dream", () => {
     const table = startedTable();
     const team = table.game.startingTeam;
-    // Five fragments: four under one clue (count 3 plus the bonus), the rival strays, then the last.
-    table.clue("sea", 3);
+    table.clue("sea", 6);
+    table.guess("own").guess("own").guess("own");
     table.guess("own").guess("own").guess("own").guess("own");
     table.guess("stray", 1);
     table.guess("own", 1);
@@ -253,10 +255,10 @@ describe("winning", () => {
   it("goes to the rival team when a guess completes their dream", () => {
     const table = startedTable();
     const second = otherTeam(table.game.startingTeam);
-    // The starting team keeps handing over rival fragments; the second team keeps hitting strays.
-    table.guess("rival", 1).guess("stray", 1);
-    table.guess("rival", 1).guess("stray", 1);
-    table.guess("rival", 1).guess("stray", 1);
+    // The starting team keeps handing over rival fragments; the second team also recovers one per turn.
+    table.guess("rival").guess("own").lockIn(STOP);
+    table.guess("rival").guess("own").lockIn(STOP);
+    table.guess("rival").guess("own").lockIn(STOP);
     table.guess("rival", 1);
     expect(table.game.winner).toBe(second);
   });
@@ -264,8 +266,7 @@ describe("winning", () => {
   it("rotates the Dreamers when the host plays again", () => {
     const table = startedTable();
     const first = { sun: table.dreamer("sun"), moon: table.dreamer("moon") };
-    table.clue("sea", 3);
-    table.guess("own").guess("own").guess("own").guess("own").guess("stray", 1).guess("own", 1);
+    table.guess("nightmare");
     expect(() => table.do("ben", { type: "playAgain" })).toThrow(/Only the host/);
     table.do("ada", { type: "playAgain" });
     expect(table.room.game).toBeNull();
@@ -344,5 +345,52 @@ describe("the journal", () => {
     expect(entries.map((e) => (e.kind === "clue" ? e.clue?.word : "gift"))).toEqual(["sea", "night"]);
     expect(entries[0]!.fragments).toHaveLength(1);
     expect(entries[1]!.fragments).toHaveLength(1);
+  });
+});
+
+describe("the Nightmare and rematches", () => {
+  it("only loses on lock-in, opens the key, and never goes into either journal", () => {
+    const table = startedTable().clue("forest", 3);
+    const team = table.turn.team;
+    const friend = table.friends(team)[0]!;
+    const target = table.hidden("nightmare")[0]!;
+    expect(table.hidden("nightmare")).toHaveLength(1);
+    expect(JSON.stringify(viewFor(table.room, friend, 0))).not.toContain('"nightmare"');
+    table.do(friend, { type: "propose", target }).wait(2999);
+    expect(table.game.winner).toBeNull();
+    table.do(friend, { type: "propose", target: null }).wait(3000);
+    expect(table.game.winner).toBeNull();
+    table.guess("own").guess("nightmare");
+    expect(table.game.winner).toBe(otherTeam(team));
+    expect(table.game.turns).toHaveLength(1);
+    expect(table.turn.ended).toBe("nightmare");
+    expect(table.game.agreement).toBeNull();
+    expect(viewFor(table.room, friend, 0).game!.key).toEqual(table.game.key);
+    expect(journal(table.game, team)[0]?.fragments).toHaveLength(1);
+    expect(journal(table.game, otherTeam(team))).toHaveLength(0);
+    expect(() => table.do(friend, { type: "propose", target: null })).toThrow(/no game in progress/);
+  });
+
+  it.each(["classic", "christmas"] as const)("cycles through the %s deck without consecutive repeats", (theme) => {
+    const table = new Table(13, { theme }).sit("Ada", "Ben", "Cal", "Dee");
+    const deck = deckFor(theme);
+    expect(new Set(deck).size).toBeGreaterThanOrEqual(48);
+    const seen = new Set<string>();
+    let previous: string[] = [];
+    for (let i = 0; i < 6; i++) {
+      table.do("ada", { type: "start" });
+      expect(viewFor(table.room, "ben", 0).theme).toBe(theme);
+      expect(new Set(table.game.page).size).toBe(20);
+      for (const id of table.game.page) {
+        expect(deck).toContain(id);
+        expect(previous).not.toContain(id);
+      }
+      for (const id of table.game.page) seen.add(id);
+      expect(seen.size).toBe(Math.min(deck.length, (i + 1) * 20));
+      expect(table.hidden("nightmare")).toHaveLength(1);
+      expect(table.hidden("stray")).toHaveLength(4);
+      previous = table.game.page;
+      table.guess("nightmare").do("ada", { type: "playAgain" });
+    }
   });
 });

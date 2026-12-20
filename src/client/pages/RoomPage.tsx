@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
-import { MAX_NAME_LENGTH } from "../../game/types";
+import { MAX_NAME_LENGTH, type Theme } from "../../game/types";
+import { Scene } from "../components/Scene";
 import { Button, Card, Notice, Wordmark } from "../components/ui";
 import { joinRoom } from "../lib/api";
 import { getName, getToken, saveName, takeGuestName } from "../lib/identity";
@@ -11,6 +12,7 @@ import { Lobby } from "./Lobby";
 type Phase = "name" | "joining" | "in" | "failed";
 
 export function RoomPage({ code }: { code: string }) {
+  const [theme, setTheme] = useState<Theme>("classic");
   const [token] = useState(getToken);
   const [name, setName] = useState(() => {
     const saved = getName();
@@ -32,6 +34,7 @@ export function RoomPage({ code }: { code: string }) {
         setPhase("in");
         return;
       }
+      setTheme(result.theme ?? "classic");
       setProblem(result.reason === "invalid" && joiningAs.trim() === "" ? null : result.message);
       setPhase(result.reason === "invalid" ? "name" : "failed");
     };
@@ -112,28 +115,31 @@ export function RoomPage({ code }: { code: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-[92rem] px-4 pb-12">
-      <header className="flex h-14 items-center gap-4">
-        <Wordmark />
-        {view && (
-          <>
-            <span className="rounded-full bg-paper-deep px-3 py-1 text-xs font-semibold tracking-[0.14em] text-muted">
-              {view.demo ? "DEMO" : `ROOM ${view.code}`}
-            </span>
-            {room.connection === "reconnecting" && (
-              <span className="text-sm text-apricot-deep" role="status">
-                Reconnecting…
+    <Scene theme={view?.theme ?? theme}>
+      <div className="room mx-auto max-w-[92rem] px-3 pb-12 sm:px-5">
+        <header className="room-header flex h-15 items-center gap-2 sm:gap-4">
+          <Wordmark />
+          {view && (
+            <>
+              <span className="rounded-full bg-paper-deep px-3 py-1 text-xs font-semibold tracking-[0.14em] text-muted">
+                {view.demo ? "DEMO" : `ROOM ${view.code}`}
               </span>
-            )}
-            <Button variant="quiet" onClick={leave} className="ml-auto text-sm">
-              Leave
-            </Button>
-          </>
-        )}
-      </header>
-      <main>{body}</main>
-      {room.notice !== null && <Notice>{room.notice}</Notice>}
-    </div>
+              {view.theme === "christmas" && <span className="hidden text-sm font-bold text-white sm:block">❄ Christmas</span>}
+              {room.connection === "reconnecting" && (
+                <span className="text-sm text-apricot-deep" role="status">
+                  Reconnecting…
+                </span>
+              )}
+              <Button variant="quiet" onClick={leave} className="ml-auto text-sm">
+                Leave
+              </Button>
+            </>
+          )}
+        </header>
+        <main>{body}</main>
+        {room.notice !== null && <Notice>{room.notice}</Notice>}
+      </div>
+    </Scene>
   );
 }
 

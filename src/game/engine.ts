@@ -19,6 +19,7 @@ import {
   type Room,
   type RoomView,
   type TeamId,
+  type Theme,
   type Turn,
   type TurnEnd,
 } from "./types";
@@ -27,9 +28,10 @@ import {
 // Reading a room
 // ---------------------------------------------------------------------------
 
-export function createRoom(code: string, options: { demo: boolean; pace: number; now: number }): Room {
+export function createRoom(code: string, options: { theme?: Theme; demo: boolean; pace: number; now: number }): Room {
   return {
     code,
+    theme: options.theme ?? "classic",
     demo: options.demo,
     pace: options.pace,
     hostId: null,
@@ -323,7 +325,9 @@ function startGame(draft: Room, ctx: Context): void {
   for (const player of draft.players) {
     if (player.id === dreamers.sun || player.id === dreamers.moon) player.lastDreamed = number;
   }
-  const { page, key, startingTeam } = deal(ctx.deck, ctx.rng);
+  const { page, key, startingTeam } = deal(ctx.deck, ctx.rng, draft.lastDealt);
+  draft.lastDealt ??= {};
+  for (const id of page) draft.lastDealt[id] = number;
   draft.gamesPlayed = number;
   draft.volunteers = { sun: null, moon: null };
   draft.game = {
@@ -372,7 +376,7 @@ function settle(draft: Room, now: number): void {
 function endTurn(game: Game, reason: TurnEnd): void {
   const turn = currentTurn(game);
   turn.ended = reason;
-  if (reason !== "win") game.turns.push({ team: otherTeam(turn.team), clue: null, guesses: [], ended: null });
+  if (!game.winner) game.turns.push({ team: otherTeam(turn.team), clue: null, guesses: [], ended: null });
 }
 
 function lockIn(game: Game): void {
@@ -391,6 +395,11 @@ function lockIn(game: Game): void {
   game.revealed[target] = owner;
   turn.guesses.push({ fragmentId: target, owner });
 
+  if (owner === "nightmare") {
+    game.winner = otherTeam(turn.team);
+    endTurn(game, "nightmare");
+    return;
+  }
   for (const team of [turn.team, otherTeam(turn.team)]) {
     if (recoveredCount(game, team) === dreamSize(game, team)) {
       game.winner = team;
@@ -435,6 +444,7 @@ export function viewFor(room: Room, playerId: string, now: number): RoomView {
   }
   return {
     code: room.code,
+    theme: room.theme ?? "classic",
     demo: room.demo,
     youId: playerId,
     hostId: room.hostId,
@@ -444,27 +454,4 @@ export function viewFor(room: Room, playerId: string, now: number): RoomView {
     now,
     agreementMs: AGREEMENT_MS * room.pace,
   };
-}
-
-// ---------------------------------------------------------------------------
-// The journal
-// ---------------------------------------------------------------------------
-
-export type JournalEntry =
-  /** One of the team's own clues, with the fragments recovered under it. */
-  | { kind: "clue"; turn: number; clue: Clue | null; fragments: string[] }
-  /** Fragments the other team handed over by mistake. */
-  | { kind: "gift"; turn: number; from: TeamId; fragments: string[] };
-
-export function journal(game: Pick<Game, "turns">, team: TeamId): JournalEntry[] {
-  const entries: JournalEntry[] = [];
-  game.turns.forEach((turn, index) => {
-    const fragments = turn.guesses.filter((g) => g.owner === team).map((g) => g.fragmentId);
-    if (turn.team === team) {
-      if (turn.clue) entries.push({ kind: "clue", turn: index, clue: turn.clue, fragments });
-    } else if (fragments.length > 0) {
-      entries.push({ kind: "gift", turn: index, from: turn.team, fragments });
-    }
-  });
-  return entries;
 }

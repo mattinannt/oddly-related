@@ -33,9 +33,11 @@ export const OWNER_LABEL: Record<Owner, string> = {
   sun: "Sun",
   moon: "Moon",
   stray: "a stray",
+  nightmare: "the Nightmare",
 };
 
-const SOURCES = new Map(FRAGMENTS.map((f) => [f.id, `/${f.src}`]));
+const fragments = new Map(FRAGMENTS.map((f) => [f.id, f]));
+export const fragmentDescription = (id: string): string => fragments.get(id)?.description ?? "";
 
 /** Where a fragment's picture is served from, according to the manifest. */
-export const fragmentSrc = (id: string): string => SOURCES.get(id) ?? "";
+export const fragmentSrc = (id: string): string => `/${fragments.get(id)?.src ?? ""}`;

@@ -20,7 +20,7 @@ function lastEvent(game: GameView): string | null {
   const team = TEAM_STYLE[turn.team].name;
   if (turn.clue && turn.guesses.length > 0 && !turn.ended) {
     const left = guessesLeft(turn);
-    return `That one belongs to ${team}. ${left} ${left === 1 ? "guess" : "guesses"} left.`;
+    return left === 1 ? `That one belongs to ${team}. Take a bonus guess or stop here.` : `${team} found ${turn.guesses.length} of ${turn.clue.count}.`;
   }
   const previous = game.turns.at(-2);
   if (turn.clue || !previous) return null;
@@ -34,6 +34,7 @@ function lastEvent(game: GameView): string | null {
       return `${before} used all their guesses.`;
     case "stop":
       return `${before} stopped there.`;
+    case "nightmare":
     case "win":
     case null:
       return null;
@@ -55,14 +56,17 @@ export function TurnBanner({ view, game, me, clockOffset, send }: BannerProps) {
 
   if (game.winner) {
     const winner = TEAM_STYLE[game.winner];
+    const nightmare = turn.ended === "nightmare";
     return (
       <Shell tone={winner.border}>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3" data-testid="winner" data-winner={game.winner}>
           <TeamMark owner={game.winner} className="size-10" />
           <div className="min-w-0 flex-1">
-            <p className={`font-serif text-2xl sm:text-3xl ${winner.text}`}>{winner.name} recovered the whole dream.</p>
+            <p className={`font-serif text-2xl sm:text-3xl ${winner.text}`}>
+              {nightmare ? `${style.name} woke the Nightmare. ${winner.name} wins!` : `${winner.name} recovered the whole dream.`}
+            </p>
             <p className="mt-1 text-muted">
-              {game.winner === me.team ? "That was your team. " : ""}
+              {game.winner === me.team ? "Your team won! " : "Your team lost. "}
               The key is open now. Read the journals back and tell the story.
             </p>
           </div>
@@ -111,7 +115,7 @@ export function TurnBanner({ view, game, me, clockOffset, send }: BannerProps) {
         </div>
 
         {turn.clue && (
-          <p className="flex items-baseline gap-2" data-testid="clue">
+          <p className="flex min-w-0 flex-wrap items-baseline gap-2 wrap-anywhere" data-testid="clue">
             <span className="font-serif text-3xl leading-none text-ink italic sm:text-4xl">“{turn.clue.word}”</span>
             <span className="font-serif text-2xl text-muted">· {turn.clue.count}</span>
             <span className="ml-1 text-sm text-muted">
@@ -121,7 +125,7 @@ export function TurnBanner({ view, game, me, clockOffset, send }: BannerProps) {
         )}
 
         <div className="min-w-0 flex-1 basis-64">
-          <p className="text-[0.95rem] text-ink" data-testid="status">
+          <p className="text-[0.95rem] wrap-anywhere text-ink" data-testid="status">
             {status}
           </p>
           {event !== null && <p className="text-sm text-muted">{event}</p>}
@@ -192,9 +196,9 @@ function ClueForm({ max, onGive }: { max: number; onGive: (word: string, count: 
           className="h-11 rounded-xl border border-line bg-paper px-3 font-serif text-xl text-ink italic placeholder:text-muted/40"
         />
       </label>
-      <fieldset className="flex flex-col gap-1">
+      <fieldset className="flex min-w-0 flex-col gap-1">
         <legend className="mb-1 text-sm font-semibold text-muted">How many fragments</legend>
-        <div className="flex gap-1.5">
+        <div className="grid grid-cols-4 gap-1.5 sm:flex sm:flex-wrap">
           {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
             <button
               key={n}

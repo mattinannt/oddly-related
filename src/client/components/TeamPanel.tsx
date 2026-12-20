@@ -1,6 +1,7 @@
-import { journal, recoveredCount } from "../../game/engine";
+import { journal } from "../../game/journal";
+import { recoveredCount } from "../../game/engine";
 import type { GameView, Player, TeamId } from "../../game/types";
-import { TEAM_STYLE, fragmentSrc } from "../lib/teams";
+import { TEAM_STYLE, fragmentDescription, fragmentSrc } from "../lib/teams";
 import { TeamMark } from "./TeamMark";
 
 export interface TeamPanelProps {
@@ -43,7 +44,7 @@ export function TeamPanel({ team, game, players, youId, hostId, isHost, onAssign
           <span key={i} className={`h-1.5 flex-1 rounded-full ${i < recovered ? style.chip : "bg-line"}`} />
         ))}
       </div>
-      {game.winner === team && <p className="mt-2 text-sm font-semibold text-violet-deep">Whole dream recovered</p>}
+      {game.winner === team && recovered === total && <p className="mt-2 text-sm font-semibold text-violet-deep">Whole dream recovered</p>}
 
       <ul className="mt-4 space-y-1.5 text-[0.95rem]">
         {dreamer && (
@@ -70,7 +71,7 @@ export function TeamPanel({ team, game, players, youId, hostId, isHost, onAssign
           {entries.map((entry) => (
             <li key={`${entry.kind}-${entry.turn}`} className="animate-rise">
               {entry.kind === "clue" ? (
-                <p className="font-serif text-lg leading-tight text-ink italic">
+                <p className="font-serif text-lg leading-tight wrap-anywhere text-ink italic">
                   “{entry.clue?.word}” <span className="text-muted not-italic">· {entry.clue?.count}</span>
                 </p>
               ) : (
@@ -82,7 +83,7 @@ export function TeamPanel({ team, game, players, youId, hostId, isHost, onAssign
                     <img
                       key={id}
                       src={fragmentSrc(id)}
-                      alt=""
+                      alt={fragmentDescription(id)}
                       className={`size-12 rounded-xl p-1 ${style.wash}`}
                       data-testid="journal-fragment"
                     />

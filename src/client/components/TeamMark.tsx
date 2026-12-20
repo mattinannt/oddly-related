@@ -4,6 +4,7 @@ const COLOR: Record<Owner, string> = {
   sun: "text-apricot",
   moon: "text-indigo",
   stray: "text-mist",
+  nightmare: "text-rose-800",
 };
 
 /**
@@ -22,6 +23,9 @@ export function TeamMark({ owner, className = "size-5" }: { owner: Owner; classN
         </g>
       )}
       {owner === "moon" && <path fill="currentColor" d="M20.2 15.1A9 9 0 0 1 9 3.2a9.2 9.2 0 1 0 11.2 11.9z" />}
+      {owner === "nightmare" && (
+        <path fill="currentColor" fillRule="evenodd" d="M1 3 7 6Q12 4 17 6L23 3 21 15 16 22 12 18 8 22 3 15ZM5 9Q6 16 11 13ZM19 9Q18 16 13 13Z" />
+      )}
       {owner === "stray" && (
         <circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeDasharray="3.2 3.6" />
       )}

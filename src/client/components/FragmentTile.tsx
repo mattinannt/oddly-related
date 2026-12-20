@@ -1,11 +1,12 @@
 import type { Owner, Player } from "../../game/types";
-import { OWNER_LABEL, TEAM_STYLE, fragmentSrc } from "../lib/teams";
+import { OWNER_LABEL, TEAM_STYLE, fragmentDescription, fragmentSrc } from "../lib/teams";
 import { InkReveal } from "./InkReveal";
 import { TeamMark } from "./TeamMark";
 
 const KEY_WASH: Record<Owner, string> = {
   sun: "bg-apricot/20 ring-1 ring-apricot/60",
   moon: "bg-indigo/15 ring-1 ring-indigo/40",
+  nightmare: "bg-rose-200 ring-2 ring-rose-800",
   stray: "outline-1 -outline-offset-1 outline-dashed outline-mist/60",
 };
 
@@ -15,6 +16,7 @@ export interface FragmentTileProps {
   number: number;
   /** Set once the fragment is locked in. */
   revealed: Owner | null;
+  matched: boolean;
   /** The owner according to the key, for players allowed to see it. */
   keyOwner: Owner | null;
   proposers: Player[];
@@ -35,7 +37,8 @@ export function FragmentTile(props: FragmentTileProps) {
 
   const label = [
     `Fragment ${number}`,
-    revealed ? `recovered, belongs to ${OWNER_LABEL[revealed]}` : null,
+    fragmentDescription(id),
+    revealed ? `revealed, ${OWNER_LABEL[revealed]}` : null,
     !revealed && keyOwner ? `belongs to ${OWNER_LABEL[keyOwner]}` : null,
     proposers.length > 0 ? `proposed by ${proposers.map((p) => p.name).join(", ")}` : null,
     lockingIn !== null ? "locking in" : null,
@@ -48,6 +51,7 @@ export function FragmentTile(props: FragmentTileProps) {
       type="button"
       data-testid="fragment"
       data-fragment={id}
+      data-match={props.matched || undefined}
       data-state={revealed ?? "hidden"}
       data-proposed={mine ? "mine" : proposers.length > 0 ? "others" : undefined}
       aria-label={label}
@@ -55,8 +59,9 @@ export function FragmentTile(props: FragmentTileProps) {
       aria-disabled={!interactive}
       onClick={interactive ? onPropose : undefined}
       className={[
-        "group relative aspect-square w-full rounded-[1.75rem] p-[7%] transition duration-200",
-        interactive ? "hover:bg-white/80 hover:shadow-md active:scale-[0.98]" : "cursor-default",
+        "fragment group relative aspect-square w-full rounded-2xl p-[9%] transition duration-200",
+        !keyOwner || revealed ? "bg-paper" : "",
+        interactive ? "hover:-translate-y-1 hover:bg-white hover:shadow-md active:scale-[0.98]" : "cursor-default",
         !revealed && keyOwner ? KEY_WASH[keyOwner] : "",
         lockingIn !== null ? "bg-white shadow-lg ring-4 ring-violet" : mine ? "bg-white/80 ring-[3px] ring-violet/70" : "",
       ].join(" ")}
@@ -69,7 +74,7 @@ export function FragmentTile(props: FragmentTileProps) {
       />
       {ink && ink.delay !== null && <InkReveal id={id} delay={ink.delay} />}
 
-      <span className="absolute top-[6%] left-[8%] text-xs font-semibold text-muted/80 tabular-nums" aria-hidden="true">
+      <span className="absolute top-[6%] left-[8%] text-[0.68rem] font-bold text-muted tabular-nums" aria-hidden="true">
         {number}
       </span>
 

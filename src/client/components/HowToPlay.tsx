@@ -5,7 +5,7 @@ const STEPS: { title: string; body: string }[] = [
   },
   {
     title: "The Dreamer remembers",
-    body: "Each team has a Dreamer who can see which fragments are theirs. On their turn they give one word and a number: the word links their fragments, the number says how many.",
+    body: "Each team has a Dreamer who can see which fragments are theirs. On their turn they give one word and a number. For “forest 3”, look for three pictures linked by forest.",
   },
   {
     title: "Friends agree, then lock in",
@@ -13,7 +13,7 @@ const STEPS: { title: string; body: string }[] = [
   },
   {
     title: "Recover the whole dream",
-    body: "A fragment of your own goes into your journal and you may guess again, up to one more than the number. A stray or a rival fragment ends your turn. The first team to recover its whole dream wins.",
+    body: "A fragment of your own goes into your journal and you may guess again, up to one more than the number. A stray or rival fragment ends your turn. A rival fragment also goes to the other team. The first team to recover its whole dream wins.",
   },
 ];
 
@@ -31,6 +31,9 @@ export function HowToPlay() {
           </div>
         </li>
       ))}
+      <li className="rounded-2xl bg-rose-100 p-4 text-rose-950 sm:col-span-2">
+        <strong>Beware the Nightmare.</strong> One fragment hides a Nightmare. Lock it in and your team instantly loses.
+      </li>
     </ol>
   );
 }
